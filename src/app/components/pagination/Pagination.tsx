@@ -35,10 +35,11 @@ export const Pagination = (props: {
       {pagination && (
         <div className="mt-[30px] flex items-center gap-[10px]">
           <div className="">
-            Hiển thị {pagination.skip + 1} - {pagination.skip + totalItemInPage}{" "}
-            của {pagination.totalRecord}
+            {pagination.totalRecord === 0 || totalItemInPage === 0
+              ? "Không có kết quả"
+              : `Hiển thị ${pagination.skip + 1} - ${pagination.skip + totalItemInPage} của ${pagination.totalRecord}`}
           </div>
-          <select
+          {pagination.totalPage > 0 && <select
             onChange={handlePagination}
             className="bg-white border-[1px] border-[#DEDEDE] rounded-[8px] py-[12px] px-[18px] font-[400] text-[16px] text-[#414042]"
             value={pagination.currentPage}
@@ -52,7 +53,7 @@ export const Pagination = (props: {
                   </option>
                 );
               })}
-          </select>
+          </select>}
         </div>
       )}
     </>
