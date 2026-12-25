@@ -111,9 +111,18 @@ export const JobEditForm = (props: { id: string }) => {
       formData.append("technologies", technologies);
       formData.append("description", description);
 
+      const retainedImages: string[] = [];
       for (const item of images) {
-        formData.append("images", item.file);
+        if (
+          typeof item.source === "string" &&
+          jobDetail.images?.includes(item.source)
+        ) {
+          retainedImages.push(item.source);
+        } else if (item.file instanceof File) {
+          formData.append("images", item.file);
+        }
       }
+      formData.append("retainedImages", JSON.stringify(retainedImages));
 
       fetch(`${process.env.NEXT_PUBLIC_API_URL}/company/job/edit/${id}`, {
         method: "PATCH",
