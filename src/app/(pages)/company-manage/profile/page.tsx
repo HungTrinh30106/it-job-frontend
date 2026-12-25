@@ -89,7 +89,9 @@ export default function Page() {
 
       const formData = new FormData();
       formData.append("companyName", companyName);
-      formData.append("logo", logo);
+      if (logo instanceof File) {
+        formData.append("logo", logo);
+      }
       formData.append("city", city);
       formData.append("address", address);
       formData.append("companyModel", companyModel);

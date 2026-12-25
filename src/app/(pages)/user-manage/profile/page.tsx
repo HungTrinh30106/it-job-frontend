@@ -72,7 +72,9 @@ export default function Page() {
       formData.append("fullName", fullName);
       formData.append("email", email);
       formData.append("phone", phone);
-      formData.append("avatar", avatar);
+      if (avatar instanceof File) {
+        formData.append("avatar", avatar);
+      }
 
       fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/profile`, {
         method: "PATCH",
