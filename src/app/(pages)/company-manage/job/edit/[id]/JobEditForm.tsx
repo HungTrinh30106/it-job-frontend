@@ -83,17 +83,15 @@ export const JobEditForm = (props: { id: string }) => {
     event.preventDefault();
     if (isValid) {
       const title = event.target.title.value;
-      let salaryMin = event.target.salaryMin.value;
-      if (salaryMin) {
-        salaryMin = parseInt(salaryMin);
-      } else {
-        salaryMin = 0;
-      }
-      let salaryMax = event.target.salaryMax.value;
-      if (salaryMax) {
-        salaryMax = parseInt(salaryMax);
-      } else {
-        salaryMax = 0;
+      const salaryMin = Number(event.target.salaryMin.value || 0);
+      const salaryMax = Number(event.target.salaryMax.value || 0);
+      if (
+        !Number.isFinite(salaryMin) || !Number.isFinite(salaryMax) ||
+        salaryMin < 0 || salaryMax < 0 ||
+        (salaryMin > 0 && salaryMax > 0 && salaryMin > salaryMax)
+      ) {
+        toast.error("Khoảng lương không hợp lệ");
+        return;
       }
       const position = event.target.position.value;
       const workingForm = event.target.workingForm.value;
@@ -104,8 +102,8 @@ export const JobEditForm = (props: { id: string }) => {
 
       const formData = new FormData();
       formData.append("title", title);
-      formData.append("salaryMin", salaryMin);
-      formData.append("salaryMax", salaryMax);
+      formData.append("salaryMin", String(salaryMin));
+      formData.append("salaryMax", String(salaryMax));
       formData.append("position", position);
       formData.append("workingForm", workingForm);
       formData.append("technologies", technologies);
@@ -174,6 +172,8 @@ export const JobEditForm = (props: { id: string }) => {
             </label>
             <input
               type="number"
+              min="0"
+              step="any"
               name="salaryMin"
               id="salaryMin"
               className="w-[100%] h-[46px] border border-[#DEDEDE] rounded-[4px] py-[14px] px-[20px] font-[500] text-[14px] text-black"
@@ -189,6 +189,8 @@ export const JobEditForm = (props: { id: string }) => {
             </label>
             <input
               type="number"
+              min="0"
+              step="any"
               name="salaryMax"
               id="salaryMax"
               className="w-[100%] h-[46px] border border-[#DEDEDE] rounded-[4px] py-[14px] px-[20px] font-[500] text-[14px] text-black"
