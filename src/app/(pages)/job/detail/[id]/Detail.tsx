@@ -11,6 +11,7 @@ import {
 import { toast } from "sonner";
 import { positionList, workingFormList } from "@/config/variable";
 import { ApplyForm } from "./ApplyForm";
+import { SaveJobButton } from "@/app/components/saved-jobs/SaveJobButton";
 
 export const Detail = (props: { id: string }) => {
   const { id } = props;
@@ -59,6 +60,9 @@ export const Detail = (props: { id: string }) => {
                   >
                     Ứng tuyển
                   </Link>
+                  <div className="mb-5">
+                    <SaveJobButton jobId={id} />
+                  </div>
                   <div className="mb-[20px] grid grid-cols-3 sm:gap-[16px] gap-[8px]">
                     {jobDetail.images.map((item: any, index: number) => (
                       <img

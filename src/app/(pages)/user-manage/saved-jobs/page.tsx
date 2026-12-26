@@ -1,0 +1,78 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { Pagination } from "@/app/components/pagination/Pagination";
+import { SaveJobButton } from "@/app/components/saved-jobs/SaveJobButton";
+import { useSavedJobsAuth } from "@/app/components/saved-jobs/SavedJobsAuth";
+
+type SavedRecord = {
+  _id: string;
+  jobId: { _id: string; title: string };
+  createdAt: string;
+};
+
+function SavedJobsContent() {
+  const { isUser } = useSavedJobsAuth();
+  const page = useSearchParams().get("page") || "1";
+  const [jobs, setJobs] = useState<SavedRecord[]>([]);
+  const [pagination, setPagination] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [revision, setRevision] = useState(0);
+
+  useEffect(() => {
+    if (!isUser) return;
+    const controller = new AbortController();
+    setLoading(true);
+    setError("");
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/saved-jobs?page=${encodeURIComponent(page)}`, {
+      credentials: "include",
+      signal: controller.signal,
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.code !== "success") throw new Error(data.message);
+        setJobs(data.jobs);
+        setPagination(data.pagination);
+      })
+      .catch((err) => {
+        if (err.name !== "AbortError") setError("Không tải được danh sách việc đã lưu.");
+      })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [isUser, page, revision]);
+
+  if (!isUser) return <p>Vui lòng <Link className="text-blue-600" href="/user/login">đăng nhập</Link> bằng tài khoản ứng viên.</p>;
+  if (loading) return <p>Đang tải...</p>;
+  if (error) return <p role="alert">{error}</p>;
+  return (
+    <>
+      {jobs.length === 0 && <p>Bạn chưa có công việc nào trong trang này.</p>}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {jobs.map((record) => (
+          <article key={record._id} className="rounded-lg border bg-white p-5">
+            <h2 className="mb-3 text-lg font-bold">
+              <Link className="text-blue-600" href={`/job/detail/${record.jobId._id}`}>{record.jobId.title}</Link>
+            </h2>
+            <p className="mb-3">Đã lưu ngày {new Date(record.createdAt).toLocaleDateString("vi-VN")}</p>
+            <SaveJobButton jobId={record.jobId._id} onChange={(saved) => {
+              if (!saved) setRevision((n) => n + 1);
+            }} />
+          </article>
+        ))}
+      </div>
+      <Pagination pagination={pagination} totalItemInPage={jobs.length} />
+    </>
+  );
+}
+
+export default function SavedJobsPage() {
+  return (
+    <main className="contain py-10">
+      <h1 className="mb-6 text-2xl font-bold">Việc làm đã lưu</h1>
+      <Suspense fallback={<p>Đang tải...</p>}><SavedJobsContent /></Suspense>
+    </main>
+  );
+}

@@ -36,6 +36,10 @@ export const HeaderAccount = (props: {
       link: "/user-manage/cv/list",
     },
     {
+      name: "Việc làm đã lưu",
+      link: "/user-manage/saved-jobs",
+    },
+    {
       name: "Đăng xuất",
       link: "/logout",
     },
