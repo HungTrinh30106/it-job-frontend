@@ -1,6 +1,7 @@
 import { positionList, workingFormList } from "@/config/variable";
 import Link from "next/link";
 import { FaBriefcase, FaLocationDot, FaUserTie } from "react-icons/fa6";
+import { SaveJobButton } from "../saved-jobs/SaveJobButton";
 
 export function CardJob(props: { item: any }) {
   const { item } = props;
@@ -14,6 +15,9 @@ export function CardJob(props: { item: any }) {
         key={item.id}
         className="border-[1px] border-[#DEDEDE] rounded-[8px] card-item"
       >
+        <div className="flex justify-end px-3 pt-3">
+          <SaveJobButton jobId={item.id} />
+        </div>
         <Link href={`/job/detail/${item.id}`}>
           <div className="py-[20px] px-[16px] text-center inner-body">
             <div className="w-[117px] aspect-square bg-white rounded-[8px] mx-auto flex items-center justify-center inner-image mb-[20px]">
