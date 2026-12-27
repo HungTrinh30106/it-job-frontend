@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { positionList, workingFormList } from "@/config/variable";
 import { ApplyForm } from "./ApplyForm";
 import { SaveJobButton } from "@/app/components/saved-jobs/SaveJobButton";
+import { JobLimitsInfo } from "@/app/components/job-limits/JobLimitsInfo";
 
 export const Detail = (props: { id: string }) => {
   const { id } = props;
@@ -54,12 +55,13 @@ export const Detail = (props: { id: string }) => {
                     {jobDetail.salaryMin.toLocaleString("en-US")}$ -{" "}
                     {jobDetail.salaryMax.toLocaleString("en-US")}$
                   </div>
-                  <Link
+                  <JobLimitsInfo item={jobDetail} />
+                  {!jobDetail.isExpired && (!jobDetail.applicationDeadline || new Date(jobDetail.applicationDeadline).getTime() > Date.now()) ? <Link
                     href="#boxApply"
                     className="flex items-center justify-center h-[48px] rounded-[4px] bg-[#0088FF] font-[700] text-[16px] text-white mb-[20px]"
                   >
                     Ứng tuyển
-                  </Link>
+                  </Link> : <div className="mb-5 font-semibold text-red-700">Đã hết hạn ứng tuyển</div>}
                   <div className="mb-5">
                     <SaveJobButton jobId={id} />
                   </div>
@@ -106,7 +108,8 @@ export const Detail = (props: { id: string }) => {
                   <h2 className="font-[700] text-[20px] text-[#000000] mb-[20px]">
                     Ứng tuyển ngay
                   </h2>
-                  <ApplyForm jobId={id} />
+                  {!jobDetail.isExpired && (!jobDetail.applicationDeadline || new Date(jobDetail.applicationDeadline).getTime() > Date.now())
+                    ? <ApplyForm jobId={id} /> : <p>Tin đã hết hạn ứng tuyển.</p>}
                 </div>
               </div>
               {/* Right */}

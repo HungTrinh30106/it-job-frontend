@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { FaBriefcase, FaUserTie } from "react-icons/fa";
 import { toast } from "sonner";
+import { JobLimitsInfo } from "@/app/components/job-limits/JobLimitsInfo";
 
 function PageContent() {
   const [jobList, setJobList] = useState([]);
@@ -130,6 +131,7 @@ function PageContent() {
                 >
                   <div className="py-[20px] px-[16px] text-center inner-body">
                     <div className="mb-3 font-semibold text-blue-700">{labels[item.status] || "Đang tuyển"}</div>
+                    <JobLimitsInfo item={item} />
                     <h3 className="font-[700] text-[18px] text-[#121212] line-clamp-2 mb-[12px]">
                       {item.title}
                     </h3>

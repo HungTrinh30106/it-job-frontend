@@ -2,6 +2,7 @@ import { positionList, workingFormList } from "@/config/variable";
 import Link from "next/link";
 import { FaBriefcase, FaLocationDot, FaUserTie } from "react-icons/fa6";
 import { SaveJobButton } from "../saved-jobs/SaveJobButton";
+import { JobLimitsInfo } from "../job-limits/JobLimitsInfo";
 
 export function CardJob(props: { item: any }) {
   const { item } = props;
@@ -48,6 +49,7 @@ export function CardJob(props: { item: any }) {
               <FaLocationDot className="text-[16px]" />
               {item.cityName}
             </div>
+            <JobLimitsInfo item={item} />
             <div className="flex items-center justify-center gap-[8px] flex-wrap">
               {item.technologies.map((tech: string, index: number) => (
                 <div
