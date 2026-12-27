@@ -13,10 +13,13 @@ function PageContent() {
   const [pagination, setPagination] = useState<any>(null);
   const searchParams = useSearchParams();
   const page = searchParams.get("page") || "1";
+  const status = searchParams.get("status") || "";
+  const router = useRouter();
+  const pathname = usePathname();
   const [count, setCount] = useState(0);
 
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/company/job/list?page=${page}`, {
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/company/job/list?page=${page}&status=${encodeURIComponent(status)}`.replace(/&status=$/, ""), {
       credentials: "include", // Giữ và cho phép gửi cookie từ frontend lên backend
     })
       .then((res) => res.json())
@@ -29,7 +32,43 @@ function PageContent() {
           setPagination(data.pagination);
         }
       });
-  }, [page, count]);
+  }, [page, status, count]);
+
+  const labels: Record<string, string> = {
+    draft: "Bản nháp", published: "Đang tuyển", paused: "Tạm dừng", closed: "Đã đóng",
+  };
+  const actions: Record<string, string[]> = {
+    draft: ["published", "closed"], published: ["paused", "closed"],
+    paused: ["published", "closed"], closed: [],
+  };
+  const actionLabels: Record<string, string> = {
+    published: "Xuất bản / mở lại", paused: "Tạm dừng", closed: "Đóng tin",
+  };
+
+  const filterStatus = (value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("page");
+    if (value) params.set("status", value);
+    else params.delete("status");
+    router.push(pathname + (params.size ? "?" + params.toString() : ""));
+  };
+
+  const changeStatus = async (id: string, next: string) => {
+    if (next === "closed" && !confirm("Đóng tin? Tin đã đóng không thể mở lại.")) return;
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/company/job/status/${id}`, {
+        method: "PATCH", credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: next }),
+      });
+      const data = await res.json();
+      if (data.code !== "success") throw new Error(data.message);
+      toast.success(data.message);
+      setCount((n) => n + 1);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không cập nhật được trạng thái");
+    }
+  };
 
   const handleDelete = (id: any) => {
     const isConfirm = confirm("Bạn có chắc chắn muốn xóa công việc này?");
@@ -67,6 +106,14 @@ function PageContent() {
               Thêm mới
             </Link>
           </div>
+          <label className="mb-5 block">
+            Trạng thái
+            <select className="ml-3 rounded border bg-white px-3 py-2" value={status}
+              onChange={(e) => filterStatus(e.target.value)}>
+              <option value="">Tất cả</option>
+              {Object.entries(labels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select>
+          </label>
           <div className="grid lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-[20px]">
             {jobList.map((item: any) => {
               const position = positionList.find(
@@ -82,6 +129,7 @@ function PageContent() {
                   className="border-[1px] border-[#DEDEDE] rounded-[8px] card-item"
                 >
                   <div className="py-[20px] px-[16px] text-center inner-body">
+                    <div className="mb-3 font-semibold text-blue-700">{labels[item.status] || "Đang tuyển"}</div>
                     <h3 className="font-[700] text-[18px] text-[#121212] line-clamp-2 mb-[12px]">
                       {item.title}
                     </h3>
@@ -110,19 +158,25 @@ function PageContent() {
                         },
                       )}
                     </div>
-                    <div className="mt-[20px] flex justify-center gap-[12px]">
+                    <div className="mt-[20px] flex flex-wrap justify-center gap-[12px]">
                       <Link
                         href={`/company-manage/job/edit/${item.id}`}
                         className="bg-[#FFB200] text-black rounded-[4px] py-[8px] px-[20px] font-[400] text-[14px] inline-block"
                       >
                         Sửa
                       </Link>
-                      <button
+                      {item.status === "draft" && <button
                         onClick={() => handleDelete(item.id)}
                         className="bg-[#FF0000] text-white rounded-[4px] py-[8px] px-[20px] font-[400] text-[14px] inline-block cursor-pointer"
                       >
                         Xóa
-                      </button>
+                      </button>}
+                      {(actions[item.status] || []).map((next) => (
+                        <button key={next} onClick={() => changeStatus(item.id, next)}
+                          className="rounded bg-blue-100 px-3 py-2 text-blue-800">
+                          {actionLabels[next]}
+                        </button>
+                      ))}
                     </div>
                   </div>
                 </div>

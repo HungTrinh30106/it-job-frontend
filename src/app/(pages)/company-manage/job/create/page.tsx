@@ -254,7 +254,7 @@ export default function Page() {
               </div>
               <div className="sm:col-span-2">
                 <button className="bg-[#0088FF] rounded-[4px] h-[48px] px-[20px] font-[700] text-[16px] text-white cursor-pointer">
-                  Tạo mới
+                    Lưu bản nháp
                 </button>
               </div>
             </form>
