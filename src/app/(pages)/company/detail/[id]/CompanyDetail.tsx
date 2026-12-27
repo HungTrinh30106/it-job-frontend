@@ -4,6 +4,7 @@ import { CardJob } from "@/app/components/card/CardJob";
 import { useEffect, useState } from "react";
 import { FaLocationDot } from "react-icons/fa6";
 import { toast } from "sonner";
+import { FollowCompanyButton } from "@/app/components/follow-company/FollowCompanyButton";
 
 export const CompanyDetail = (props: { id: string }) => {
   const { id } = props;
@@ -47,6 +48,7 @@ export const CompanyDetail = (props: { id: string }) => {
                     <FaLocationDot className="text-[#000096] text-[16px]" />{" "}
                     {companyDetail.address} {companyDetail.city}
                   </div>
+                  <div className="mt-3"><FollowCompanyButton companyId={id} /></div>
                 </div>
               </div>
               <div className="mt-[20px] grid gap-[10px]">

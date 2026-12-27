@@ -40,6 +40,10 @@ export const HeaderAccount = (props: {
       link: "/user-manage/saved-jobs",
     },
     {
+      name: "Công ty đang theo dõi",
+      link: "/user-manage/follow-companies",
+    },
+    {
       name: "Đăng xuất",
       link: "/logout",
     },
