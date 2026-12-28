@@ -6,6 +6,7 @@ import JustValidate from "just-validate";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { positionList, workingFormList } from "@/config/variable";
+import { JobLimitsFields, fromVietnamInput } from "@/app/components/job-limits/JobLimitsFields";
 
 export const JobEditForm = (props: { id: string }) => {
   const { id } = props;
@@ -101,6 +102,13 @@ export const JobEditForm = (props: { id: string }) => {
         : "";
 
       const formData = new FormData();
+      try {
+        formData.append("applicationDeadline", fromVietnamInput(event.target.applicationDeadline.value));
+      } catch {
+        toast.error("Hạn ứng tuyển không hợp lệ");
+        return;
+      }
+      formData.append("openings", event.target.openings.value);
       formData.append("title", title);
       formData.append("salaryMin", String(salaryMin));
       formData.append("salaryMax", String(salaryMax));
@@ -148,6 +156,7 @@ export const JobEditForm = (props: { id: string }) => {
           onSubmit={handleSubmit}
           className="grid sm:grid-cols-2 grid-cols-1 gap-x-[20px] gap-y-[15px]"
         >
+          <JobLimitsFields deadline={jobDetail.applicationDeadline} openings={jobDetail.openings} />
           <div className="sm:col-span-2">
             <label
               htmlFor="title"
