@@ -5,8 +5,53 @@ import { Pagination } from "@/app/components/pagination/Pagination";
 import { Section1 } from "@/app/components/section/Section1";
 import { positionList, workingFormList } from "@/config/variable";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { FormEvent, Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
+
+function SalaryFilter({
+  min, max, onApply,
+}: {
+  min: string;
+  max: string;
+  onApply: (min: string, max: string) => void;
+}) {
+  const [salaryMin, setSalaryMin] = useState(min);
+  const [salaryMax, setSalaryMax] = useState(max);
+  const [error, setError] = useState("");
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if ((salaryMin && (!Number.isFinite(Number(salaryMin)) || Number(salaryMin) <= 0)) ||
+        (salaryMax && (!Number.isFinite(Number(salaryMax)) || Number(salaryMax) <= 0))) {
+      setError("Mức lương phải là số dương.");
+      return;
+    }
+    if (salaryMin && salaryMax && Number(salaryMin) > Number(salaryMax)) {
+      setError("Lương tối thiểu phải nhỏ hơn hoặc bằng lương tối đa.");
+      return;
+    }
+    setError("");
+    onApply(salaryMin, salaryMax);
+  };
+
+  return (
+    <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
+      <input aria-label="Lương tối thiểu (USD)" type="number" min="0" step="any"
+        placeholder="Lương từ (USD)" value={salaryMin}
+        onChange={(event) => setSalaryMin(event.target.value)}
+        className="w-36 rounded-full border border-[#DEDEDE] px-4 py-2" />
+      <input aria-label="Lương tối đa (USD)" type="number" min="0" step="any"
+        placeholder="Lương đến (USD)" value={salaryMax}
+        onChange={(event) => setSalaryMax(event.target.value)}
+        className="w-36 rounded-full border border-[#DEDEDE] px-4 py-2" />
+      <button type="submit" className="rounded-full bg-[#0088FF] px-4 py-2 text-white">Áp dụng lương</button>
+      <button type="button" className="px-2 py-2 text-[#0088FF]" onClick={() => {
+        setSalaryMin(""); setSalaryMax(""); setError(""); onApply("", "");
+      }}>Xóa lương</button>
+      {error && <p role="alert" className="w-full text-sm text-red-600">{error}</p>}
+    </form>
+  );
+}
 
 function PageContent() {
   const [jobList, setJobList] = useState<any>([]);
@@ -19,24 +64,35 @@ function PageContent() {
   const keyword = params.get("keyword") || "";
   const position = params.get("position") || "";
   const workingForm = params.get("workingForm") || "";
+  const salaryMin = params.get("salaryMin") || "";
+  const salaryMax = params.get("salaryMax") || "";
+  const postedWithin = params.get("postedWithin") || "";
+  const queryString = params.toString();
   const [pagination, setPagination] = useState<any>(null);
-  const page = params.get("page") || "1";
 
   useEffect(() => {
+    const controller = new AbortController();
     fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/search?language=${language}&city=${city}&company=${company}&keyword=${keyword}&position=${position}&workingForm=${workingForm}&page=${page}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/search?${queryString}`,
+      { signal: controller.signal },
     )
       .then((res) => res.json())
       .then((data) => {
         if (data.code == "error") {
           toast.error(data.message);
+          setJobList([]);
+          setPagination(null);
         }
         if (data.code == "success") {
           setJobList(data.jobs);
           setPagination(data.pagination);
         }
+      })
+      .catch((error) => {
+        if (error.name !== "AbortError") toast.error("Không thể tải danh sách việc làm");
       });
-  }, [language, city, company, keyword, position, workingForm, page]);
+    return () => controller.abort();
+  }, [queryString]);
 
   const handleFilter = (e: any, name: string) => {
     const value = e.target.value;
@@ -50,6 +106,7 @@ function PageContent() {
     } else {
       current.set(name, value);
     }
+    current.delete("page");
 
     // 3. CHuyển đổi thành chuỗi query string
     const search = current.toString();
@@ -57,6 +114,17 @@ function PageContent() {
 
     // 4. Chuyển URL mà không load lại trang
     router.push(`${pathname}${query}`);
+  };
+
+  const applySalary = (min: string, max: string) => {
+    const current = new URLSearchParams(params.toString());
+    for (const [key, value] of [["salaryMin", min], ["salaryMax", max]]) {
+      if (value) current.set(key, value);
+      else current.delete(key);
+    }
+    current.delete("page");
+    const query = current.toString();
+    router.push(query ? `${pathname}?${query}` : pathname);
   };
 
   return (
@@ -80,7 +148,7 @@ function PageContent() {
               name=""
               id=""
               className="px-[18px] py-[8px] rounded-[20px] border-[1px] border-[#DEDEDE] font-[400] text-[16px] text-[#414042]"
-              defaultValue={position}
+              value={position}
             >
               <option value="">Cấp bậc</option>
               {positionList.map((item: any, index: number) => (
@@ -94,7 +162,7 @@ function PageContent() {
               name=""
               id=""
               className="px-[18px] py-[8px] rounded-[20px] border-[1px] border-[#DEDEDE] font-[400] text-[16px] text-[#414042]"
-              defaultValue={workingForm}
+              value={workingForm}
             >
               <option value="">Hình thức làm việc</option>
               {workingFormList.map((item: any, index: number) => (
@@ -103,6 +171,15 @@ function PageContent() {
                 </option>
               ))}
             </select>
+            <select aria-label="Thời gian đăng" value={postedWithin}
+              onChange={(e) => handleFilter(e, "postedWithin")}
+              className="px-[18px] py-[8px] rounded-[20px] border border-[#DEDEDE] text-[16px] text-[#414042]">
+              <option value="">Thời gian đăng</option>
+              <option value="1">24 giờ qua</option>
+              <option value="7">7 ngày qua</option>
+              <option value="30">30 ngày qua</option>
+            </select>
+            <SalaryFilter key={`${salaryMin}:${salaryMax}`} min={salaryMin} max={salaryMax} onApply={applySalary} />
           </div>
           <div className="grid lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-[20px]">
             {jobList.map((item: any) => (
