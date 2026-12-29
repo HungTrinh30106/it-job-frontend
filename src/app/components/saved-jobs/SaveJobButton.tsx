@@ -6,10 +6,9 @@ import { FaHeart, FaRegHeart } from "react-icons/fa6";
 import { toast } from "sonner";
 import { useSavedJobsAuth } from "./SavedJobsAuth";
 
-export function SaveJobButton({ jobId, onChange, compact = false }: {
+export function SaveJobButton({ jobId, onChange }: {
   jobId: string;
   onChange?: (saved: boolean) => void;
-  compact?: boolean;
 }) {
   const { isUser } = useSavedJobsAuth();
   const router = useRouter();
@@ -68,10 +67,10 @@ export function SaveJobButton({ jobId, onChange, compact = false }: {
       aria-pressed={saved}
       disabled={busy || (isUser && !ready)}
       onClick={toggle}
-      className={`inline-flex shrink-0 items-center justify-center gap-2 border ${compact ? "h-10 w-10 rounded-xl" : "rounded-md px-3 py-2"} ${saved ? "border-[#e3a9a6] bg-[#fff2f1] text-[#b83e36]" : "border-[#dce4e5] text-[#52636d] hover:border-[#087f8c] hover:text-[#075d67]"}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-md border px-3 py-2 ${saved ? "text-red-600 border-red-300" : "text-slate-600 border-slate-300"}`}
     >
       {saved ? <FaHeart /> : <FaRegHeart />}
-      {!compact && (saved ? "Đã lưu" : "Lưu việc")}
+      {saved ? "Đã lưu" : "Lưu việc"}
     </button>
   );
 }
