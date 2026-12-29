@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FaArrowRight, FaCode, FaDatabase, FaServer, FaTerminal } from "react-icons/fa6";
 import { HomeHero } from "@/app/components/home/HomeHero";
+import { CandidateBanner, EmployerBanner } from "@/app/components/home/CareerBanners";
 import { CardJob } from "@/app/components/card/CardJob";
 import { CardCompany } from "@/app/components/card/CardCompany";
 
@@ -60,6 +61,7 @@ export default function HomePage() {
         {jobsState === "ready" && jobs.length === 0 && <p className="text-[#52636d]">Chưa có tin tuyển dụng đang hiển thị.</p>}
         {jobsState === "ready" && <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{jobs.map((job) => <CardJob key={job.id} item={job} />)}</div>}
       </section>
+      <CandidateBanner />
       <section className="border-y border-[#dce4e5] bg-[#e9f3ee] py-9 sm:py-11" aria-labelledby="skill-jobs">
         <div className="contain">
           <h2 id="skill-jobs" className="mb-5 text-2xl font-bold tracking-[-0.04em] text-[#172b35] sm:text-[30px]">Khám phá theo công nghệ</h2>
@@ -87,6 +89,7 @@ export default function HomePage() {
         {companiesState === "ready" && companies.length === 0 && <p className="text-[#52636d]">Chưa có công ty để hiển thị.</p>}
         {companiesState === "ready" && <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{companies.map((company) => <CardCompany key={company.id} item={company} />)}</div>}
       </section>
+      <EmployerBanner />
     </main>
   );
 }
