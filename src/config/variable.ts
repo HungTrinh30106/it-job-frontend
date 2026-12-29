@@ -56,4 +56,9 @@ export const cvStatusList = [
     value: "rejected",
     color: "#FF5100",
   },
+  {
+    label: "Đã rút",
+    value: "withdrawn",
+    color: "#64748B",
+  },
 ];

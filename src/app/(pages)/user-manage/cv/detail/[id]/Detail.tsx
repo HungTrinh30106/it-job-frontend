@@ -1,5 +1,5 @@
 "use client";
-import { positionList, workingFormList } from "@/config/variable";
+import { cvStatusList, positionList, workingFormList } from "@/config/variable";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -47,6 +47,9 @@ export const Detail = (props: { id: string }) => {
           </div>
           <div className="font-[400] text-[16px] text-black mb-[10px]">
             Họ tên: <b>{cvDetail.fullName}</b>
+          </div>
+          <div className="font-[400] text-[16px] text-black mb-[10px]">
+            Trạng thái: <b>{cvStatusList.find((item) => item.value === cvDetail.status)?.label ?? cvDetail.status}</b>
           </div>
           <div className="font-[400] text-[16px] text-black mb-[10px]">
             Email: <b>{cvDetail.email}</b>

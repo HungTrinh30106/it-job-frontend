@@ -39,26 +39,6 @@ function PageContent() {
       });
   }, [page, count]);
 
-  const handleDelete = (id: any) => {
-    const isConfirm = confirm("Bạn có chắc chắn muốn xóa cv này?");
-    if (isConfirm) {
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/company/cv/delete/${id}`, {
-        method: "DELETE",
-        credentials: "include", // Giữ và cho phép gửi cookie từ frontend lên backend
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.code == "error") {
-            toast.error(data.message);
-          }
-          if (data.code == "success") {
-            setCount(count + 1);
-            toast.success(data.message);
-          }
-        });
-    }
-  };
-
   const handleChangeStatus = (id: string, status: string) => {
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/company/cv/change-status/${id}`, {
       method: "PATCH",
@@ -157,7 +137,7 @@ function PageContent() {
                         >
                           Xem
                         </Link>
-                        {item.status !== "approved" && (
+                        {item.status !== "withdrawn" && item.status !== "approved" && (
                           <button
                             onClick={() =>
                               handleChangeStatus(item.id, "approved")
@@ -167,7 +147,7 @@ function PageContent() {
                             Duyệt
                           </button>
                         )}
-                        {item.status !== "rejected" && (
+                        {item.status !== "withdrawn" && item.status !== "rejected" && (
                           <button
                             onClick={() =>
                               handleChangeStatus(item.id, "rejected")
@@ -177,12 +157,6 @@ function PageContent() {
                             Từ chối
                           </button>
                         )}
-                        <button
-                          onClick={() => handleDelete(item.id)}
-                          className="bg-[#FF0000] text-white rounded-[4px] py-[8px] px-[20px] font-[400] text-[14px] inline-block cursor-pointer"
-                        >
-                          Xóa
-                        </button>
                       </div>
                     </div>
                   </div>

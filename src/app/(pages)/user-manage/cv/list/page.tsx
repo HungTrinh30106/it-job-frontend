@@ -31,11 +31,11 @@ function PageContent() {
       });
   }, [page, count]);
 
-  const handleDelete = (id: any) => {
-    const isConfirm = confirm("Bạn có chắc chắn muốn xóa cv này?");
+  const handleWithdraw = (id: string) => {
+    const isConfirm = confirm("Bạn có chắc muốn rút đơn này? Lịch sử đơn vẫn được lưu.");
     if (isConfirm) {
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/cv/delete/${id}`, {
-        method: "DELETE",
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/cv/withdraw/${id}`, {
+        method: "PATCH",
         credentials: "include", // Giữ và cho phép gửi cookie từ frontend lên backend
       })
         .then((res) => res.json())
@@ -45,7 +45,7 @@ function PageContent() {
           }
           if (data.code == "success") {
             toast.success(data.message);
-            setCount(count + 1);
+            setCount((value) => value + 1);
           }
         });
     }
@@ -107,12 +107,12 @@ function PageContent() {
                         >
                           Xem
                         </Link>
-                        <button
-                          onClick={() => handleDelete(item.id)}
+                        {item.canWithdraw && <button
+                          onClick={() => handleWithdraw(item.id)}
                           className="bg-[#FF0000] text-white rounded-[4px] py-[8px] px-[20px] font-[400] text-[14px] inline-block cursor-pointer"
                         >
-                          Xóa
-                        </button>
+                          Rút đơn
+                        </button>}
                       </div>
                     </div>
                   </div>
