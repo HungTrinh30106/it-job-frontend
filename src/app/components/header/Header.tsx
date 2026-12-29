@@ -1,38 +1,62 @@
 "use client";
-
-import { useState } from "react";
-import { FaBars, FaXmark } from "react-icons/fa6";
-import { useAuth } from "@/hooks/useAuth";
-import { BrandLogo } from "../brand/BrandLogo";
+import Link from "next/link";
+import { FaBars } from "react-icons/fa6";
 import { HeaderMenu } from "./HeaderMenu";
 import { HeaderAccount } from "./HeaderAccount";
+import { useEffect, useRef, useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
 
 export const Header = () => {
   const [openMenu, setOpenMenu] = useState(false);
+  const menuRef = useRef<HTMLElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const { isLogin, infoUser, infoCompany } = useAuth();
 
+  useEffect(() => {
+    if (!openMenu) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target;
+      if (
+        target instanceof Node &&
+        !menuRef.current?.contains(target) &&
+        !menuButtonRef.current?.contains(target)
+      ) {
+        setOpenMenu(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [openMenu]);
+
   return (
-    <header className="relative z-30 border-b border-[#dce4e5] bg-white">
-      <div className="contain flex min-h-[72px] items-center justify-between gap-4">
-        <BrandLogo />
-        <div className="hidden lg:block">
-          <HeaderMenu isCompany={Boolean(infoCompany)} />
+    <>
+      <header className="bg-[#000071] py-[15px]">
+        <div className="contain">
+          <div className="flex justify-between items-center">
+            <Link
+              href="/"
+              className="font-[800] text-white sm:text-[28px] text-[20px] lg:flex-none flex-1"
+            >
+              28.ITJobs
+            </Link>
+            <HeaderMenu openMenu={openMenu} isLogin={isLogin} menuRef={menuRef} />
+            <HeaderAccount
+              isLogin={isLogin}
+              infoUser={infoUser}
+              infoCompany={infoCompany}
+            />
+            <button
+              ref={menuButtonRef}
+              onClick={() => setOpenMenu(!openMenu)}
+              className="text-[20px] text-white lg:hidden ml-[12px]"
+            >
+              <FaBars />
+            </button>
+          </div>
         </div>
-        <div className="flex items-center gap-3">
-          <HeaderAccount isLogin={isLogin} infoUser={infoUser} infoCompany={infoCompany} />
-          <button type="button" aria-label={openMenu ? "Đóng menu" : "Mở menu"}
-            aria-expanded={openMenu} aria-controls="mobile-navigation"
-            onClick={() => setOpenMenu(!openMenu)}
-            className="grid h-10 w-10 place-items-center rounded-xl border border-[#dce4e5] text-lg text-[#172b35] lg:hidden">
-            {openMenu ? <FaXmark /> : <FaBars />}
-          </button>
-        </div>
-      </div>
-      <div id="mobile-navigation" className={`${openMenu ? "block" : "hidden"} border-t border-[#dce4e5] bg-white lg:hidden`}>
-        <div className="contain py-3">
-          <HeaderMenu isCompany={Boolean(infoCompany)} showRegister={!isLogin} onNavigate={() => setOpenMenu(false)} />
-        </div>
-      </div>
-    </header>
+      </header>
+    </>
   );
 };

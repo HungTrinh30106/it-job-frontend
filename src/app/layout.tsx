@@ -7,8 +7,8 @@ import { Toaster } from "sonner";
 import { SavedJobsAuth } from "./components/saved-jobs/SavedJobsAuth";
 
 export const metadata: Metadata = {
-  title: "24Jobs | Việc làm IT",
-  description: "Khám phá việc làm IT và kết nối với nhà tuyển dụng trên 24Jobs.",
+  title: "Project-6",
+  description: "Website tuyển dụng IT",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

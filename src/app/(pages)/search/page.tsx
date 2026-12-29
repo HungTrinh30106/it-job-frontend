@@ -131,7 +131,7 @@ function PageContent() {
   return (
     <>
       {/* Section 1 */}
-      <Section1 city={city} keyword={keyword} />
+      <Section1 />
       {/* End section 1 */}
 
       {/* Kết quả tìm kiếm */}
