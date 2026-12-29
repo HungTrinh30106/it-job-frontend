@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap");
-
 @import "tailwindcss";
 
 @theme {
@@ -10,58 +8,36 @@
   --breakpoint-2xl: 1200px;
 }
 
-* {
-  font-family: "Lexend", sans-serif;
+:root {
+  --brand: #087f8c;
+  --brand-dark: #075d67;
+  --ink: #172b35;
+  --muted: #52636d;
+  --surface: #f5f7f6;
+  --line: #dce4e5;
+  --accent: #f4b860;
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: "Segoe UI", Arial, sans-serif;
 }
 
 html {
   scroll-behavior: smooth;
 }
 
-select,
-input,
-button,
-textarea {
-  outline: none;
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
 }
 
-/* Contain */
-/* PC */
 .contain {
-  width: 1184px;
-  margin: 0 auto;
+  width: min(1184px, calc(100% - 32px));
+  margin-inline: auto;
 }
-
-/* máy tính bảng quay ngang */
-@media (max-width: 1199.98px) {
-  .contain {
-    width: 960px;
-  }
-}
-
-/* Máy tính bảng quay dọc */
-@media (max-width: 991.98px) {
-  .contain {
-    width: 720px;
-  }
-}
-
-/* Máy tính bảng cỡ nhỏ */
-@media (max-width: 767.98px) {
-  .contain {
-    width: 540px;
-  }
-}
-
-/* Điện thoại */
-@media (max-width: 575.98px) {
-  .contain {
-    width: 100%;
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-}
-/* End Contain */
 
 /* Card item */
 .card-item {
