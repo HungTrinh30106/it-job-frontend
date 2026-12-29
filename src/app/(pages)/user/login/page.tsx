@@ -51,7 +51,9 @@ export default function Page() {
             }
             if (data.code == "success") {
               toast.success(data.message);
-              router.push("/");
+              const returnTo = new URLSearchParams(window.location.search).get("returnTo");
+              const isJobReturn = returnTo && /^\/job\/detail\/[a-f0-9]{24}#boxApply$/i.test(returnTo);
+              router.push(isJobReturn ? returnTo : "/");
             }
           })
           .catch((error) => {
