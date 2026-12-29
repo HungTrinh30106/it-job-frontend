@@ -3,15 +3,16 @@
 import { createContext, useContext, ReactNode } from "react";
 import { useAuth } from "@/hooks/useAuth";
 
-const SavedJobsAuthContext = createContext<{ isUser: boolean }>({ isUser: false });
+const SiteAuthContext = createContext<{ isUser: boolean; isCompany: boolean }>({ isUser: false, isCompany: false });
 
 export function SavedJobsAuth({ children }: { children: ReactNode }) {
-  const { isLogin, infoUser } = useAuth();
+  const { isLogin, infoUser, infoCompany } = useAuth();
   return (
-    <SavedJobsAuthContext.Provider value={{ isUser: isLogin && Boolean(infoUser) }}>
+    <SiteAuthContext.Provider value={{ isUser: isLogin && Boolean(infoUser), isCompany: isLogin && Boolean(infoCompany) }}>
       {children}
-    </SavedJobsAuthContext.Provider>
+    </SiteAuthContext.Provider>
   );
 }
 
-export const useSavedJobsAuth = () => useContext(SavedJobsAuthContext);
+export const useSiteAuth = () => useContext(SiteAuthContext);
+export const useSavedJobsAuth = useSiteAuth;
