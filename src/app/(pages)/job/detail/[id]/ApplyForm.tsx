@@ -15,6 +15,8 @@ export const ApplyForm = ({ jobId }: { jobId: string }) => {
   const [files, setFiles] = useState<any[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [applicationId, setApplicationId] = useState<string | null>(null);
+  const [check, setCheck] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -40,6 +42,22 @@ export const ApplyForm = ({ jobId }: { jobId: string }) => {
     return () => controller.abort();
   }, [attempt]);
 
+  useEffect(() => {
+    if (auth !== "candidate") return;
+    const controller = new AbortController();
+    setCheck("loading");
+    setApplicationId(null);
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/job/apply/status/${jobId}`, {
+      credentials: "include", signal: controller.signal,
+    }).then(async (response) => {
+      const data = await response.json();
+      if (!response.ok || data.code !== "success" || (data.applied && !data.applicationId)) throw new Error();
+      setApplicationId(data.applicationId || null);
+      setCheck("ready");
+    }).catch(() => { if (!controller.signal.aborted) setCheck("error"); });
+    return () => controller.abort();
+  }, [auth, jobId, attempt]);
+
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const file = files[0]?.file;
@@ -59,11 +77,14 @@ export const ApplyForm = ({ jobId }: { jobId: string }) => {
       });
       const data = await response.json();
       if (!response.ok || data.code !== "success") {
+        if (response.status === 409 && data.applicationId) setApplicationId(data.applicationId);
+        else if (response.status === 409) setAttempt((n) => n + 1);
         toast.error(data.message || "Không thể gửi đơn ứng tuyển");
         return;
       }
       toast.success(data.message);
       setFiles([]);
+      if (data.applicationId) setApplicationId(data.applicationId);
     } catch {
       toast.error("Không thể kết nối máy chủ, vui lòng thử lại");
     } finally {
@@ -77,6 +98,10 @@ export const ApplyForm = ({ jobId }: { jobId: string }) => {
     const returnTo = `/job/detail/${jobId}#boxApply`;
     return <p>Vui lòng <Link className="font-semibold text-[#0088FF] underline" href={`/user/login?returnTo=${encodeURIComponent(returnTo)}`}>đăng nhập ứng viên</Link> để gửi CV.</p>;
   }
+
+  if (check === "loading") return <p role="status">Đang kiểm tra đơn ứng tuyển...</p>;
+  if (check === "error") return <p>Không thể kiểm tra đơn ứng tuyển. <button type="button" className="text-[#0088FF] underline" onClick={() => setAttempt((n) => n + 1)}>Thử lại</button></p>;
+  if (applicationId) return <p>Bạn đã ứng tuyển công việc này. <Link className="font-semibold text-[#0088FF] underline" href={`/user-manage/cv/detail/${applicationId}`}>Xem đơn đã gửi</Link></p>;
 
   return (
     <form onSubmit={submit} className="grid gap-[15px]">
