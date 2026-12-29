@@ -1,173 +1,104 @@
 "use client";
+
+import Link from "next/link";
+import { FormEvent, useEffect, useState } from "react";
 import { FileUpload } from "@/app/components/uploadFile/FileUpload";
-import JustValidate from "just-validate";
-import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-export const ApplyForm = (props: { jobId: string }) => {
-  const { jobId } = props;
+type Candidate = { fullName: string; email: string; phone?: string };
+type AuthState = "loading" | "guest" | "candidate" | "error";
 
-  const [isValid, setIsValid] = useState(false);
-  const [fileCVs, setFileCVs] = useState<any>(null);
+export const ApplyForm = ({ jobId }: { jobId: string }) => {
+  const [auth, setAuth] = useState<AuthState>("loading");
+  const [candidate, setCandidate] = useState<Candidate | null>(null);
+  const [phone, setPhone] = useState("");
+  const [files, setFiles] = useState<any[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    //validate dữ liệu
-    const validator = new JustValidate("#applyForm");
-
-    validator
-      .addField("#fullName", [
-        {
-          rule: "required",
-          errorMessage: "Vui lòng nhập họ tên!",
-        },
-        {
-          rule: "minLength",
-          value: 5,
-          errorMessage: "Họ tên phải có ít nhất 5 ký tự!",
-        },
-        {
-          rule: "maxLength",
-          value: 50,
-          errorMessage: "Họ tên không được vượt quá 50 ký tự!",
-        },
-      ])
-      .addField("#email", [
-        {
-          rule: "required",
-          errorMessage: "Vui lòng nhập email!",
-        },
-        {
-          rule: "email",
-          errorMessage: "Email không đúng định dạng!",
-        },
-      ])
-      .addField("#phone", [
-        {
-          rule: "required",
-          errorMessage: "Vui lòng nhập số điện thoại!",
-        },
-        {
-          rule: "customRegexp",
-          value: /^(0)(3[2-9]|5[6|8|9]|7[0|6-9]|8[1-5]|9[0-4|6-9])[0-9]{7}$/,
-          errorMessage: "Số điện thoại không hợp lệ",
-        },
-      ])
-      .onFail(() => {
-        setIsValid(false);
+    const controller = new AbortController();
+    setAuth("loading");
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/check`, {
+      credentials: "include", signal: controller.signal,
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error("Không thể kiểm tra đăng nhập");
+        return response.json();
       })
-      .onSuccess(() => {
-        setIsValid(true);
-      });
-  }, []);
+      .then((data) => {
+        if (data.code === "success" && data.infoUser) {
+          setCandidate(data.infoUser);
+          setPhone(data.infoUser.phone || "");
+          setAuth("candidate");
+        } else {
+          setCandidate(null);
+          setAuth("guest");
+        }
+      })
+      .catch(() => { if (!controller.signal.aborted) setAuth("error"); });
+    return () => controller.abort();
+  }, [attempt]);
 
-  const handleSubmit = (event: any) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (isValid) {
-      const fullName = event.target.fullName.value;
-      const email = event.target.email.value;
-      const phone = event.target.phone.value;
-      const fileCV = fileCVs.length > 0 ? fileCVs[0].file : null;
-
-      if (!fileCV || fileCV.length == 0) {
-        toast.error("Vui lòng tải lên file CV!");
+    const file = files[0]?.file;
+    if (!(file instanceof File)) {
+      toast.error("Vui lòng tải lên file CV PDF!");
+      return;
+    }
+    if (submitting) return;
+    const form = new FormData();
+    form.append("jobId", jobId);
+    form.append("phone", phone);
+    form.append("fileCV", file);
+    setSubmitting(true);
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/job/apply`, {
+        method: "POST", credentials: "include", body: form,
+      });
+      const data = await response.json();
+      if (!response.ok || data.code !== "success") {
+        toast.error(data.message || "Không thể gửi đơn ứng tuyển");
         return;
       }
-
-      const formData = new FormData();
-      formData.append("fullName", fullName);
-      formData.append("email", email);
-      formData.append("phone", phone);
-      formData.append("fileCV", fileCV);
-      formData.append("jobId", jobId);
-
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/job/apply`, {
-        method: "POST",
-        body: formData,
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.code == "error") {
-            toast.error(data.message);
-          }
-          if (data.code == "success") {
-            toast.success(data.message);
-            event.target.reset();
-            setFileCVs(null);
-          }
-        });
+      toast.success(data.message);
+      setFiles([]);
+    } catch {
+      toast.error("Không thể kết nối máy chủ, vui lòng thử lại");
+    } finally {
+      setSubmitting(false);
     }
   };
 
+  if (auth === "loading") return <p role="status">Đang kiểm tra đăng nhập...</p>;
+  if (auth === "error") return <p>Không thể kiểm tra đăng nhập. <button type="button" className="text-[#0088FF] underline" onClick={() => setAttempt((n) => n + 1)}>Thử lại</button></p>;
+  if (auth === "guest" || !candidate) {
+    const returnTo = `/job/detail/${jobId}#boxApply`;
+    return <p>Vui lòng <Link className="font-semibold text-[#0088FF] underline" href={`/user/login?returnTo=${encodeURIComponent(returnTo)}`}>đăng nhập ứng viên</Link> để gửi CV.</p>;
+  }
+
   return (
-    <>
-      <form
-        action=""
-        onSubmit={handleSubmit}
-        id="applyForm"
-        className="grid gap-[15px]"
-      >
-        <div className="">
-          <label
-            htmlFor="fullName"
-            className="font-[500] text-[14px] text-black mb-[5px] block"
-          >
-            Họ tên *
-          </label>
-          <input
-            type="text"
-            id="fullName"
-            name="fullName"
-            className="w-full h-[46px] rounded-[4px] border border-[#DEDEDE] px-[20px] font-[500] text-[14px] text-black"
-          />
-        </div>
-        <div className="">
-          <label
-            htmlFor="email"
-            className="font-[500] text-[14px] text-black mb-[5px] block"
-          >
-            Email *
-          </label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            className="w-full h-[46px] rounded-[4px] border border-[#DEDEDE] px-[20px] font-[500] text-[14px] text-black"
-          />
-        </div>
-        <div className="">
-          <label
-            htmlFor="phone"
-            className="font-[500] text-[14px] text-black mb-[5px] block"
-          >
-            Số điện thoại *
-          </label>
-          <input
-            type="text"
-            id="phone"
-            name="phone"
-            className="w-full h-[46px] rounded-[4px] border border-[#DEDEDE] px-[20px] font-[500] text-[14px] text-black"
-          />
-        </div>
-        <div className="">
-          <label
-            htmlFor="fileCV"
-            className="font-[500] text-[14px] text-black mb-[5px] block"
-          >
-            File CV dạng PDF *
-          </label>
-          <FileUpload
-            files={fileCVs}
-            labelIdle="+"
-            onUpdateFiles={setFileCVs}
-            name="fileCV"
-            required={true}
-            acceptedFileTypes={["application/pdf"]}
-          />
-        </div>
-        <button className="flex items-center justify-center h-[48px] rounded-[4px] bg-[#0088FF] font-[700] text-[16px] text-white mb-[20px] cursor-pointer">
-          Gửi CV ứng tuyển
-        </button>
-      </form>
-    </>
+    <form onSubmit={submit} className="grid gap-[15px]">
+      <div className="text-[14px] text-[#121212]">
+        <p>Họ tên <strong>{candidate.fullName}</strong></p>
+        <p>Email <strong>{candidate.email}</strong></p>
+      </div>
+      <label className="grid gap-1 text-[14px] font-medium">
+        Số điện thoại *
+        <input type="tel" required pattern="0[0-9]{9}" title="Nhập 10 chữ số, bắt đầu bằng 0"
+          value={phone} onChange={(event) => setPhone(event.target.value)}
+          className="h-[46px] rounded-[4px] border border-[#DEDEDE] px-[20px]" />
+      </label>
+      <div>
+        <p className="mb-1 text-[14px] font-medium">File CV dạng PDF *</p>
+        <FileUpload files={files} onUpdateFiles={setFiles} name="fileCV" required
+          labelIdle="Chọn file CV" acceptedFileTypes={["application/pdf"]} />
+      </div>
+      <button type="submit" disabled={submitting}
+        className="h-[48px] rounded-[4px] bg-[#0088FF] font-bold text-white disabled:opacity-60">
+        {submitting ? "Đang gửi..." : "Gửi CV ứng tuyển"}
+      </button>
+    </form>
   );
 };
