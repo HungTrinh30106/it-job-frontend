@@ -12,6 +12,7 @@ export const ApplyForm = ({ jobId }: { jobId: string }) => {
   const [auth, setAuth] = useState<AuthState>("loading");
   const [candidate, setCandidate] = useState<Candidate | null>(null);
   const [phone, setPhone] = useState("");
+  const [coverLetter, setCoverLetter] = useState("");
   const [files, setFiles] = useState<any[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -70,6 +71,7 @@ export const ApplyForm = ({ jobId }: { jobId: string }) => {
     form.append("jobId", jobId);
     form.append("phone", phone);
     form.append("fileCV", file);
+    if (coverLetter.trim()) form.append("coverLetter", coverLetter.trim());
     setSubmitting(true);
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/job/apply`, {
@@ -84,6 +86,7 @@ export const ApplyForm = ({ jobId }: { jobId: string }) => {
       }
       toast.success(data.message);
       setFiles([]);
+      setCoverLetter("");
       if (data.applicationId) setApplicationId(data.applicationId);
     } catch {
       toast.error("Không thể kết nối máy chủ, vui lòng thử lại");
@@ -120,6 +123,21 @@ export const ApplyForm = ({ jobId }: { jobId: string }) => {
         <FileUpload files={files} onUpdateFiles={setFiles} name="fileCV" required
           labelIdle="Chọn file CV" acceptedFileTypes={["application/pdf"]} />
       </div>
+      <label className="grid gap-1 text-[14px] font-medium">
+        Thư ứng tuyển (tùy chọn)
+        <textarea
+          value={coverLetter}
+          onChange={(event) => setCoverLetter(event.target.value)}
+          maxLength={2000}
+          rows={5}
+          aria-describedby="cover-letter-count"
+          placeholder="Giới thiệu vì sao bạn phù hợp với vị trí này..."
+          className="rounded-[4px] border border-[#DEDEDE] p-[12px] font-normal"
+        />
+      </label>
+      <p id="cover-letter-count" className="text-right text-[12px] text-slate-600">
+        {coverLetter.length}/2000 ký tự
+      </p>
       <button type="submit" disabled={submitting}
         className="h-[48px] rounded-[4px] bg-[#0088FF] font-bold text-white disabled:opacity-60">
         {submitting ? "Đang gửi..." : "Gửi CV ứng tuyển"}
