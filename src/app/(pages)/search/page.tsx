@@ -67,6 +67,7 @@ function PageContent() {
   const salaryMin = params.get("salaryMin") || "";
   const salaryMax = params.get("salaryMax") || "";
   const postedWithin = params.get("postedWithin") || "";
+  const sortBy = params.get("sortBy") || "newest";
   const queryString = params.toString();
   const [pagination, setPagination] = useState<any>(null);
 
@@ -180,6 +181,12 @@ function PageContent() {
               <option value="30">30 ngày qua</option>
             </select>
             <SalaryFilter key={`${salaryMin}:${salaryMax}`} min={salaryMin} max={salaryMax} onApply={applySalary} />
+            <select aria-label="Sắp xếp kết quả" value={sortBy}
+              onChange={(e) => handleFilter(e, "sortBy")}
+              className="px-[18px] py-[8px] rounded-[20px] border border-[#DEDEDE] text-[16px] text-[#414042]">
+              <option value="newest">Mới nhất</option>
+              <option value="salary_desc">Lương cao nhất</option>
+            </select>
           </div>
           <div className="grid lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-[20px]">
             {jobList.map((item: any) => (
