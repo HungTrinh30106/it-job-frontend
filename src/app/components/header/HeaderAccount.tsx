@@ -1,119 +1,50 @@
-import Link from "next/link";
+"use client";
 
-export const HeaderAccount = (props: {
+import Link from "next/link";
+import { FaAngleDown, FaUser } from "react-icons/fa6";
+
+export function HeaderAccount({ isLogin, infoUser, infoCompany }: {
   isLogin: boolean;
   infoUser: any;
   infoCompany: any;
-}) => {
-  const { isLogin, infoUser, infoCompany } = props;
-
-  const companyMenu = [
-    {
-      name: "Thông tin công ty",
-      link: "/company-manage/profile",
-    },
-    {
-      name: "Quản lý công việc",
-      link: "/company-manage/job/list",
-    },
-    {
-      name: "Quản lý CV",
-      link: "/company-manage/cv/list",
-    },
-    {
-      name: "Đăng xuất",
-      link: "/logout",
-    },
+}) {
+  const menu = infoCompany ? [
+    ["Hồ sơ công ty", "/company-manage/profile"],
+    ["Tin tuyển dụng", "/company-manage/job/list"],
+    ["Hồ sơ ứng viên", "/company-manage/cv/list"],
+    ["Đăng xuất", "/logout"],
+  ] : [
+    ["Hồ sơ cá nhân", "/user-manage/profile"],
+    ["Hồ sơ đã gửi", "/user-manage/cv/list"],
+    ["Việc đã lưu", "/user-manage/saved-jobs"],
+    ["Công ty theo dõi", "/user-manage/follow-companies"],
+    ["Đăng xuất", "/logout"],
   ];
 
-  const userMenu = [
-    {
-      name: "Thông tin cá nhân",
-      link: "/user-manage/profile",
-    },
-    {
-      name: "Quản lý CV đã gửi",
-      link: "/user-manage/cv/list",
-    },
-    {
-      name: "Việc làm đã lưu",
-      link: "/user-manage/saved-jobs",
-    },
-    {
-      name: "Công ty đang theo dõi",
-      link: "/user-manage/follow-companies",
-    },
-    {
-      name: "Đăng xuất",
-      link: "/logout",
-    },
-  ];
+  if (!isLogin || (!infoUser && !infoCompany)) {
+    return (
+      <div className="flex items-center gap-2">
+        <Link href="/user/login" className="rounded-xl px-3 py-2.5 text-sm font-semibold text-[#075d67] hover:bg-[#e9f4f2]">Đăng nhập</Link>
+        <Link href="/user/register" className="hidden rounded-xl bg-[#087f8c] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#075d67] sm:inline-flex">Tạo tài khoản</Link>
+      </div>
+    );
+  }
 
   return (
-    <>
-      <div className="font-[600] sm:text-[16px] text-[12px] text-white relative group/sub-1">
-        {isLogin ? (
-          <>
-            {infoUser && (
-              <>
-                {/* Đã đăng nhập vào user */}
-                <Link href="" className="">
-                  {infoUser.fullName}
-                </Link>
-                <ul className="w-[180px] bg-[#000065] rounded-[4px] absolute top-[100%] right-0 hidden group-hover/sub-1:block">
-                  {userMenu.map((item, index) => (
-                    <li
-                      key={index}
-                      className="py-[10px] px-[16px] rounded-[4px] hover:bg-[#000096]"
-                    >
-                      <Link
-                        href={item.link}
-                        className="font-[600] text-[16px] text-white"
-                      >
-                        {item.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-            {infoCompany && (
-              <>
-                {/* Đã đăng nhập vào company */}
-                <Link href="" className="">
-                  {infoCompany.companyName}
-                </Link>
-                <ul className="w-[180px] bg-[#000065] rounded-[4px] absolute top-[100%] right-0 hidden group-hover/sub-1:block">
-                  {companyMenu.map((item, index) => (
-                    <li
-                      key={index}
-                      className="py-[10px] px-[16px] rounded-[4px] hover:bg-[#000096]"
-                    >
-                      <Link
-                        href={item.link}
-                        className="font-[600] text-[16px] text-white"
-                      >
-                        {item.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </>
-        ) : (
-          <>
-            {/* Chưa đăng nhập */}
-            <Link href="/user/login" className="">
-              Đăng Nhập
-            </Link>
-            <span className="">/</span>
-            <Link href="/user/register" className="">
-              Đăng Ký
-            </Link>
-          </>
-        )}
+    <details className="relative" onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.open = false;
+    }}>
+      <summary aria-label="Mở menu tài khoản" className="flex cursor-pointer list-none items-center gap-2 rounded-xl border border-[#dce4e5] bg-white px-3 py-2.5 text-sm font-semibold text-[#172b35]">
+        <FaUser className="text-[#087f8c]" />
+        <span className="hidden max-w-32 truncate sm:inline">{infoCompany?.companyName || infoUser?.fullName || "Tài khoản"}</span>
+        <FaAngleDown aria-hidden="true" />
+      </summary>
+      <div className="absolute right-0 top-full z-40 mt-2 w-52 rounded-2xl border border-[#dce4e5] bg-white p-1.5 shadow-lg">
+        {menu.map(([label, href]) => (
+          <Link key={href} href={href} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}
+            className="block rounded-xl px-3 py-2.5 text-sm text-[#172b35] hover:bg-[#e9f4f2] hover:text-[#075d67]">{label}</Link>
+        ))}
       </div>
-    </>
+    </details>
   );
-};
+}
