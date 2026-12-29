@@ -23,7 +23,6 @@ export function Detail(props: { id: string }) {
           toast.error(data.message);
         }
         if (data.code == "success") {
-          console.log(data.cvDetail);
           setCvDetail(data.cvDetail);
         }
       });
@@ -58,6 +57,10 @@ export function Detail(props: { id: string }) {
               <div className="font-[400] text-[16px] text-black mb-[10px]">
                 Số điện thoại: <b>{cvDetail.phone}</b>
               </div>
+              <h2 className="mb-[6px] font-semibold">Thư ứng tuyển</h2>
+              <p className="mb-[16px] whitespace-pre-wrap break-words text-[16px] text-black">
+                {cvDetail.coverLetter || "Không có thư ứng tuyển"}
+              </p>
               <div className="font-[400] text-[16px] text-black mb-[10px]">
                 File CV:
               </div>
