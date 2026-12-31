@@ -1,5 +1,8 @@
+// Trình soạn thảo nội dung định dạng
+
 import { Editor } from "@tinymce/tinymce-react";
 
+// Cung cấp trình soạn thảo nội dung
 export const EditorMCE = (props: {
   value?: string;
   editorRef: any;

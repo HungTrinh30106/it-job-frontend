@@ -1,6 +1,9 @@
+// Đọc trạng thái đăng nhập của tài khoản
+
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+// Đọc phiên đăng nhập và thông tin tài khoản theo đường dẫn
 export const useAuth = () => {
   const [isLogin, setIsLogin] = useState(false);
   const [infoUser, setInfoUser] = useState<any>(null);
@@ -8,6 +11,7 @@ export const useAuth = () => {
   const pathname = usePathname();
 
   useEffect(() => {
+    // Kiểm tra phiên đăng nhập bằng cookie khi đường dẫn thay đổi.
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/check`, {
       credentials: "include", // Giữ và gửi được cookie
     })

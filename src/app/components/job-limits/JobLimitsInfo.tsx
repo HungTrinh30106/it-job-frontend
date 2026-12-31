@@ -1,3 +1,6 @@
+// Hiển thị hạn ứng tuyển và số lượng tuyển
+
+// Hiển thị thông tin hạn ứng tuyển và số lượng
 export function JobLimitsInfo({ item }: { item: {
   applicationDeadline?: string | null; openings?: number | null; isExpired?: boolean;
 } }) {

@@ -1,3 +1,5 @@
+// Thành phần chọn và tải tệp
+
 "use client";
 
 import FilePondPluginFileValidateType from "filepond-plugin-file-validate-type";
@@ -20,6 +22,7 @@ interface FileUploadProps {
   required?: boolean;
 }
 
+// Hiển thị và xử lý tệp tải lên
 export const FileUpload = ({
   files,
   onUpdateFiles,

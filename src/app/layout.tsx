@@ -1,3 +1,5 @@
+// Bố cục chung của ứng dụng
+
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
@@ -11,6 +13,7 @@ export const metadata: Metadata = {
   description: "Website tuyển dụng IT",
 };
 
+// Bọc các trang bằng bố cục và thành phần dùng chung
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="vi">

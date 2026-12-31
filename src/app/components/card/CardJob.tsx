@@ -1,9 +1,12 @@
+// Thẻ thông tin việc làm
+
 import { positionList, workingFormList } from "@/config/variable";
 import Link from "next/link";
 import { FaBriefcase, FaLocationDot, FaUserTie } from "react-icons/fa6";
 import { SaveJobButton } from "../saved-jobs/SaveJobButton";
 import { JobLimitsInfo } from "../job-limits/JobLimitsInfo";
 
+// Hiển thị tóm tắt một việc làm
 export function CardJob(props: { item: any }) {
   const { item } = props;
 

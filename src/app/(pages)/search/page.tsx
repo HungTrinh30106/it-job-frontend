@@ -1,3 +1,5 @@
+// Tìm kiếm và lọc việc làm
+
 "use client";
 
 import { CardJob } from "@/app/components/card/CardJob";
@@ -8,6 +10,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 
+// Nhập và kiểm tra khoảng lương tìm kiếm
 function SalaryFilter({
   min, max, onApply,
 }: {
@@ -19,6 +22,7 @@ function SalaryFilter({
   const [salaryMax, setSalaryMax] = useState(max);
   const [error, setError] = useState("");
 
+  // Kiểm tra khoảng lương trước khi áp dụng bộ lọc
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if ((salaryMin && (!Number.isFinite(Number(salaryMin)) || Number(salaryMin) <= 0)) ||
@@ -53,6 +57,7 @@ function SalaryFilter({
   );
 }
 
+// Tải dữ liệu và hiển thị tìm kiếm và lọc việc làm
 function PageContent() {
   const [jobList, setJobList] = useState<any>([]);
   const params = useSearchParams();
@@ -95,6 +100,7 @@ function PageContent() {
     return () => controller.abort();
   }, [queryString]);
 
+  // Cập nhật bộ lọc trên URL và quay về trang đầu
   const handleFilter = (e: any, name: string) => {
     const value = e.target.value;
 
@@ -117,6 +123,7 @@ function PageContent() {
     router.push(`${pathname}${query}`);
   };
 
+  // Áp dụng khoảng lương vào URL tìm kiếm
   const applySalary = (min: string, max: string) => {
     const current = new URLSearchParams(params.toString());
     for (const [key, value] of [["salaryMin", min], ["salaryMax", max]]) {
@@ -204,6 +211,7 @@ function PageContent() {
   );
 }
 
+// Hiển thị tìm kiếm và lọc việc làm
 export default function Page() {
   return (
     <Suspense fallback={<div className="py-[60px] text-center">Đang tải...</div>}>

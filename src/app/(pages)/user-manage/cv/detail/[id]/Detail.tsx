@@ -1,9 +1,12 @@
+// Chi tiết đơn ứng tuyển của ứng viên
+
 "use client";
 import { cvStatusList, positionList, workingFormList } from "@/config/variable";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+// Tải và hiển thị chi tiết đơn ứng tuyển của ứng viên
 export const Detail = (props: { id: string }) => {
   const { id } = props;
   const [cvDetail, setCvDetail] = useState<any>(null);

@@ -1,5 +1,8 @@
+// Menu tài khoản theo trạng thái đăng nhập
+
 import Link from "next/link";
 
+// Hiển thị các lựa chọn theo tài khoản
 export const HeaderAccount = (props: {
   isLogin: boolean;
   infoUser: any;

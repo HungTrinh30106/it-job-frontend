@@ -1,3 +1,5 @@
+// Việc làm đã lưu
+
 "use client";
 
 import Link from "next/link";
@@ -21,6 +23,7 @@ type SavedRecord = {
   createdAt: string;
 };
 
+// Tải và hiển thị việc làm đã lưu
 function SavedJobsContent() {
   const { isUser } = useSavedJobsAuth();
   const router = useRouter();
@@ -61,6 +64,7 @@ function SavedJobsContent() {
     return () => controller.abort();
   }, [isUser, page, revision, pathname, router]);
 
+  // Cập nhật danh sách sau khi bỏ lưu việc
   const handleSavedChange = (jobId: string, saved: boolean) => {
     if (!saved) {
       setJobs((previous) => previous.filter((record) => record.jobId._id !== jobId));
@@ -98,6 +102,7 @@ function SavedJobsContent() {
   );
 }
 
+// Hiển thị việc làm đã lưu
 export default function SavedJobsPage() {
   return (
     <main className="contain py-10">

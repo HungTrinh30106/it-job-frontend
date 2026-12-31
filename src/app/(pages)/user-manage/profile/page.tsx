@@ -1,3 +1,5 @@
+// Hồ sơ ứng viên
+
 "use client";
 import { useAuth } from "@/hooks/useAuth";
 import { FileUpload } from "@/app/components/uploadFile/FileUpload";
@@ -5,6 +7,7 @@ import JustValidate from "just-validate";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+// Hiển thị hồ sơ ứng viên
 export default function Page() {
   const { infoUser } = useAuth();
   const [avatars, setAvatars] = useState<any>([]);
@@ -60,6 +63,7 @@ export default function Page() {
     }
   }, [infoUser]);
 
+  // Kiểm tra và gửi dữ liệu từ biểu mẫu
   const handleSubmit = (event: any) => {
     event.preventDefault();
     if (isValid) {

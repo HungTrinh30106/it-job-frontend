@@ -1,3 +1,5 @@
+// Biểu mẫu nộp đơn ứng tuyển
+
 "use client";
 
 import Link from "next/link";
@@ -8,6 +10,7 @@ import { toast } from "sonner";
 type Candidate = { fullName: string; email: string; phone?: string };
 type AuthState = "loading" | "guest" | "candidate" | "error";
 
+// Thu thập thông tin và gửi hồ sơ ứng tuyển
 export const ApplyForm = ({ jobId }: { jobId: string }) => {
   const [auth, setAuth] = useState<AuthState>("loading");
   const [candidate, setCandidate] = useState<Candidate | null>(null);
@@ -20,6 +23,7 @@ export const ApplyForm = ({ jobId }: { jobId: string }) => {
   const [check, setCheck] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
+    // Kiểm tra phiên đăng nhập trước khi cho nộp đơn.
     const controller = new AbortController();
     setAuth("loading");
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/check`, {
@@ -44,6 +48,7 @@ export const ApplyForm = ({ jobId }: { jobId: string }) => {
   }, [attempt]);
 
   useEffect(() => {
+    // Chỉ kiểm tra đơn hiện có khi đã đăng nhập bằng tài khoản ứng viên.
     if (auth !== "candidate") return;
     const controller = new AbortController();
     setCheck("loading");
@@ -59,6 +64,7 @@ export const ApplyForm = ({ jobId }: { jobId: string }) => {
     return () => controller.abort();
   }, [auth, jobId, attempt]);
 
+  // Gửi CV, thông tin liên hệ và thư ứng tuyển
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const file = files[0]?.file;
@@ -67,6 +73,7 @@ export const ApplyForm = ({ jobId }: { jobId: string }) => {
       return;
     }
     if (submitting) return;
+    // Gửi tệp CV và các trường văn bản bằng FormData.
     const form = new FormData();
     form.append("jobId", jobId);
     form.append("phone", phone);

@@ -1,6 +1,9 @@
+// Chỉnh sửa tin tuyển dụng
+
 import Link from "next/link";
 import { JobEditForm } from "./JobEditForm";
 
+// Hiển thị chỉnh sửa tin tuyển dụng
 export default async function Page({
   params,
 }: {

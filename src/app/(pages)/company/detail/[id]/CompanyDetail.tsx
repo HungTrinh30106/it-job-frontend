@@ -1,3 +1,5 @@
+// Chi tiết doanh nghiệp và các tin đang tuyển
+
 "use client";
 
 import { CardJob } from "@/app/components/card/CardJob";
@@ -6,6 +8,7 @@ import { FaLocationDot } from "react-icons/fa6";
 import { toast } from "sonner";
 import { FollowCompanyButton } from "@/app/components/follow-company/FollowCompanyButton";
 
+// Hiển thị thông tin và tin tuyển dụng của doanh nghiệp
 export const CompanyDetail = (props: { id: string }) => {
   const { id } = props;
 

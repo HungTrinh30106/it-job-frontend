@@ -1,9 +1,12 @@
+// Danh sách doanh nghiệp
+
 "use client";
 import { CardCompany } from "@/app/components/card/CardCompany";
 import { Pagination } from "@/app/components/pagination/Pagination";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 
+// Tải dữ liệu và hiển thị danh sách doanh nghiệp
 function PageContent() {
   const [companyList, setCompanyList] = useState([]);
   const [pagination, setPagination] = useState<any>(null);
@@ -48,6 +51,7 @@ function PageContent() {
   );
 }
 
+// Hiển thị danh sách doanh nghiệp
 export default function Page() {
   return (
     <Suspense fallback={<div className="py-[60px] text-center">Đang tải...</div>}>

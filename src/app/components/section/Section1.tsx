@@ -1,11 +1,15 @@
+// Thanh tìm kiếm việc làm
+
 "use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FaMagnifyingGlass } from "react-icons/fa6";
 
+// Hiển thị biểu mẫu tìm kiếm việc làm
 export const Section1 = () => {
   const router = useRouter();
+  // Gửi tham số tìm kiếm từ biểu mẫu
   const handelSubmit = (e: any) => {
     e.preventDefault();
 

@@ -1,3 +1,5 @@
+// Doanh nghiệp đang theo dõi
+
 "use client";
 
 import Link from "next/link";
@@ -13,6 +15,7 @@ type FollowRecord = {
   createdAt: string;
 };
 
+// Tải và hiển thị doanh nghiệp đang theo dõi
 function FollowedCompaniesContent() {
   const { isLogin, infoUser } = useAuth();
   const isUser = isLogin && Boolean(infoUser);
@@ -46,6 +49,7 @@ function FollowedCompaniesContent() {
     return () => controller.abort();
   }, [isUser, page, revision, base]);
 
+  // Gửi yêu cầu hủy theo dõi doanh nghiệp
   const unfollow = async (id: string) => {
     if (busyId) return;
     setBusyId(id);
@@ -86,6 +90,7 @@ function FollowedCompaniesContent() {
   );
 }
 
+// Hiển thị doanh nghiệp đang theo dõi
 export default function FollowedCompaniesPage() {
   return (
     <main className="contain py-10">

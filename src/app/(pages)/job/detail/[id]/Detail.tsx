@@ -1,3 +1,5 @@
+// Chi tiết việc làm
+
 "use client";
 
 import Link from "next/link";
@@ -14,6 +16,7 @@ import { ApplyForm } from "./ApplyForm";
 import { SaveJobButton } from "@/app/components/saved-jobs/SaveJobButton";
 import { JobLimitsInfo } from "@/app/components/job-limits/JobLimitsInfo";
 
+// Tải và hiển thị chi tiết việc làm
 export const Detail = (props: { id: string }) => {
   const { id } = props;
   const [jobDetail, setJobDetail] = useState<any>(null);
