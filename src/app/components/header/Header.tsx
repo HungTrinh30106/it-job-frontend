@@ -5,6 +5,7 @@ import { HeaderMenu } from "./HeaderMenu";
 import { HeaderAccount } from "./HeaderAccount";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { NotificationBell } from "@/app/components/notifications/NotificationBell";
 
 export const Header = () => {
   const [openMenu, setOpenMenu] = useState(false);
@@ -42,6 +43,8 @@ export const Header = () => {
               28.ITJobs
             </Link>
             <HeaderMenu openMenu={openMenu} isLogin={isLogin} menuRef={menuRef} />
+            {isLogin && infoUser && <NotificationBell role="user" />}
+            {isLogin && infoCompany && <NotificationBell role="company" />}
             <HeaderAccount
               isLogin={isLogin}
               infoUser={infoUser}
