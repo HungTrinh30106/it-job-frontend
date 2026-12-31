@@ -44,15 +44,19 @@ export const workingFormList = [
 
 export const cvStatusList = [
   {
-    label: "Chưa duyệt",
+    label: "Chờ xét CV",
     value: "initial",
     color: "#121212",
   },
   {
-    label: "Đã duyệt",
+    label: "Qua sơ tuyển",
     value: "approved",
     color: "#9FDB7C",
   },
+  { label: "Phỏng vấn kỹ thuật", value: "technical_interview", color: "#2563EB" },
+  { label: "Phỏng vấn nhân sự", value: "hr_interview", color: "#7C3AED" },
+  { label: "Đề nghị nhận việc", value: "offer", color: "#0F766E" },
+  { label: "Đã tuyển", value: "hired", color: "#15803D" },
   {
     label: "Từ chối",
     value: "rejected",

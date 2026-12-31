@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Pagination } from "@/app/components/pagination/Pagination";
 import { notificationChanged, type NotificationRole } from "./NotificationBell";
+import { getApplicationStatusLabel } from "@/app/components/applications/ApplicationHistory";
 
 type Notification = {
   id: string;
@@ -25,6 +26,7 @@ const messageFor = (item: Notification) => {
   if (item.status === "approved") return "Đơn ứng tuyển của bạn đã được duyệt.";
   if (item.status === "rejected") return "Đơn ứng tuyển của bạn đã bị từ chối.";
   if (item.status === "initial") return "Đơn ứng tuyển của bạn đã chuyển về chờ xét.";
+  if (item.status) return `Đơn ứng tuyển của bạn đã chuyển sang ${getApplicationStatusLabel(item.status)}.`;
   return "Trạng thái đơn ứng tuyển của bạn đã thay đổi.";
 };
 

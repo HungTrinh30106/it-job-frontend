@@ -3,6 +3,7 @@
 "use client";
 
 import { cvStatusList, positionList, workingFormList } from "@/config/variable";
+import { ApplicationHistory } from "@/app/components/applications/ApplicationHistory";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -60,7 +61,8 @@ export function Detail(props: { id: string }) {
               <div className="font-[400] text-[16px] text-black mb-[10px]">
                 Số điện thoại: <b>{cvDetail.phone}</b>
               </div>
-              <h2 className="mb-[6px] font-semibold">Thư ứng tuyển</h2>
+              <ApplicationHistory items={cvDetail.statusHistory} />
+              <h2 className="mb-[6px] mt-5 font-semibold">Thư ứng tuyển</h2>
               <p className="mb-[16px] whitespace-pre-wrap break-words text-[16px] text-black">
                 {cvDetail.coverLetter || "Không có thư ứng tuyển"}
               </p>

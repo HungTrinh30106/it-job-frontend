@@ -4,6 +4,7 @@
 
 import { Pagination } from "@/app/components/pagination/Pagination";
 import { cvStatusList, positionList, workingFormList } from "@/config/variable";
+import { applicationStatusActionLabels } from "@/app/components/applications/ApplicationHistory";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -25,6 +26,7 @@ function PageContent() {
   const searchParams = useSearchParams();
   const page = searchParams.get("page") || "1";
   const [count, setCount] = useState(0);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   useEffect(() => {
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/company/cv/list?page=${page}`, {
@@ -43,27 +45,26 @@ function PageContent() {
   }, [page, count]);
 
   // Gửi yêu cầu đổi trạng thái đơn ứng tuyển
-  const handleChangeStatus = (id: string, status: string) => {
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/company/cv/change-status/${id}`, {
-      method: "PATCH",
-      credentials: "include", // Gửi kèm cookie
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        status: status,
-      }),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.code == "error") {
-          toast.error(data.message);
-        }
-        if (data.code == "success") {
-          toast.success(data.message);
-          setCount(count + 1);
-        }
+  const handleChangeStatus = async (id: string, status: string) => {
+    if (updatingId) return;
+    setUpdatingId(id);
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/company/cv/change-status/${id}`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
       });
+      const data = await res.json();
+      if (!res.ok || data.code !== "success") throw new Error(data.message);
+      toast.success(data.message);
+      setCount((value) => value + 1);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không đổi được trạng thái");
+      setCount((value) => value + 1);
+    } finally {
+      setUpdatingId(null);
+    }
   };
 
   return (
@@ -141,26 +142,17 @@ function PageContent() {
                         >
                           Xem
                         </Link>
-                        {item.status !== "withdrawn" && item.status !== "approved" && (
+                        {/* Chỉ hiện các vòng được backend cho phép. */}
+                        {(item.allowedNextStatuses ?? []).map((next: string) => (
                           <button
-                            onClick={() =>
-                              handleChangeStatus(item.id, "approved")
-                            }
-                            className="bg-[#9FDB7C] text-black rounded-[4px] py-[8px] px-[20px] font-[400] text-[14px] inline-block cursor-pointer"
+                            key={next}
+                            disabled={Boolean(updatingId)}
+                            onClick={() => void handleChangeStatus(item.id, next)}
+                            className={(next === "rejected" ? "bg-[#FF5100]" : "bg-[#0088FF]") + " text-white rounded-[4px] py-[8px] px-[20px] text-[14px] disabled:opacity-60"}
                           >
-                            Duyệt
+                            {applicationStatusActionLabels[next] ?? next}
                           </button>
-                        )}
-                        {item.status !== "withdrawn" && item.status !== "rejected" && (
-                          <button
-                            onClick={() =>
-                              handleChangeStatus(item.id, "rejected")
-                            }
-                            className="bg-[#FF5100] text-white rounded-[4px] py-[8px] px-[20px] font-[400] text-[14px] inline-block cursor-pointer"
-                          >
-                            Từ chối
-                          </button>
-                        )}
+                        ))}
                       </div>
                     </div>
                   </div>
