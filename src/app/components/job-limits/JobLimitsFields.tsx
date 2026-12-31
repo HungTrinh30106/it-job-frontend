@@ -1,11 +1,15 @@
+// Trường nhập hạn ứng tuyển và số lượng tuyển
+
 const vietnamOffset = 7 * 60 * 60 * 1000;
 
+// Đổi thời điểm sang định dạng nhập theo giờ Việt Nam
 export function toVietnamInput(value?: string | null) {
   if (!value) return "";
   const time = new Date(value).getTime();
   return Number.isFinite(time) ? new Date(time + vietnamOffset).toISOString().slice(0, 16) : "";
 }
 
+// Đổi giờ Việt Nam trong biểu mẫu sang thời điểm ISO
 export function fromVietnamInput(value: string) {
   if (!value) return "";
   const date = new Date(value + ":00+07:00");
@@ -13,6 +17,7 @@ export function fromVietnamInput(value: string) {
   return date.toISOString();
 }
 
+// Hiển thị trường nhập hạn và số lượng tuyển
 export function JobLimitsFields({ deadline, openings }: { deadline?: string | null; openings?: number | null }) {
   return (
     <>

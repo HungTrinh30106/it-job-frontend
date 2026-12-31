@@ -1,3 +1,5 @@
+// Danh sách và thao tác đọc thông báo
+
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -16,6 +18,7 @@ type Notification = {
   readAt: string | null;
 };
 
+// Chọn nội dung thông báo theo loại và trạng thái
 const messageFor = (item: Notification) => {
   if (item.type === "application_received") return "Có đơn ứng tuyển mới.";
   if (item.type === "application_withdrawn") return "Ứng viên đã rút đơn ứng tuyển.";
@@ -25,6 +28,7 @@ const messageFor = (item: Notification) => {
   return "Trạng thái đơn ứng tuyển của bạn đã thay đổi.";
 };
 
+// Tải danh sách và xử lý thao tác đọc thông báo
 export function NotificationList({ role }: { role: NotificationRole }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -37,6 +41,7 @@ export function NotificationList({ role }: { role: NotificationRole }) {
   const [opening, setOpening] = useState<string | null>(null);
 
   useEffect(() => {
+    // Tải thông báo theo trang và hủy khi không còn cần.
     const controller = new AbortController();
     setLoading(true);
     setError("");
@@ -60,10 +65,12 @@ export function NotificationList({ role }: { role: NotificationRole }) {
     return () => controller.abort();
   }, [role, page, revision, pathname, router]);
 
+  // Đánh dấu đã đọc và mở chi tiết đơn
   const open = async (item: Notification) => {
     if (opening) return;
     setOpening(item.id);
     try {
+      // Đánh dấu đã đọc trước khi mở chi tiết đơn.
       if (!item.readAt) {
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/${role}/notifications/${item.id}/read`, {
           method: "PATCH", credentials: "include",

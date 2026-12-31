@@ -1,5 +1,8 @@
+// Chi tiết đơn ứng tuyển phía doanh nghiệp
+
 import { Detail } from "./Detail";
 
+// Hiển thị chi tiết đơn ứng tuyển phía doanh nghiệp
 export default async function Page({
   params,
 }: {

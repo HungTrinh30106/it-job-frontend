@@ -1,5 +1,8 @@
+// Điều hướng giữa các trang kết quả
+
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
+// Hiển thị các nút chuyển trang
 export const Pagination = (props: {
   pagination: any;
   totalItemInPage: number;
@@ -9,6 +12,7 @@ export const Pagination = (props: {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
+  // Cập nhật tham số trang trên URL
   const handlePagination = (event: any) => {
     const value = event.target.value;
 

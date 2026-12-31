@@ -1,8 +1,11 @@
+// Đăng xuất
+
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
+// Hiển thị đăng xuất
 export default function Page() {
   const router = useRouter();
 

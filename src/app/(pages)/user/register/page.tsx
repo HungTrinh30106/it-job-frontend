@@ -1,9 +1,12 @@
+// Đăng ký ứng viên
+
 "use client";
 import JustValidate from "just-validate";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
+// Hiển thị đăng ký ứng viên
 export default function Page() {
   const router = useRouter();
 

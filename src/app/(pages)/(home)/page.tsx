@@ -1,9 +1,12 @@
+// Trang chủ
+
 "use client";
 
 import { CardCompany } from "@/app/components/card/CardCompany";
 import { Section1 } from "@/app/components/section/Section1";
 import { useEffect, useState } from "react";
 
+// Hiển thị trang chủ
 export default function Page() {
   const [companyList, setCompanyList] = useState([]);
 

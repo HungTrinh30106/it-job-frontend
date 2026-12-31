@@ -1,3 +1,5 @@
+// Chuông thông báo và số mục chưa đọc
+
 "use client";
 
 import Link from "next/link";
@@ -8,13 +10,16 @@ import { FaBell } from "react-icons/fa6";
 export type NotificationRole = "user" | "company";
 export const notificationChanged = "application-notifications-changed";
 
+// Theo dõi số thông báo chưa đọc và mở trang thông báo
 export function NotificationBell({ role }: { role: NotificationRole }) {
   const [unread, setUnread] = useState(0);
   const pathname = usePathname();
 
   useEffect(() => {
+    // Hủy yêu cầu khi đổi trang hoặc tháo thành phần.
     const controller = new AbortController();
     setUnread(0);
+    // Lấy lại số thông báo chưa đọc
     const refresh = async () => {
       try {
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/${role}/notifications/unread-count`, {
@@ -27,8 +32,11 @@ export function NotificationBell({ role }: { role: NotificationRole }) {
       }
     };
     void refresh();
+    // Làm mới mỗi phút khi tab đang hiển thị.
     const timer = window.setInterval(() => { if (!document.hidden) void refresh(); }, 60000);
+    // Làm mới thông báo khi người dùng quay lại tab
     const onVisible = () => { if (!document.hidden) void refresh(); };
+    // Làm mới số thông báo khi có thay đổi
     const onChanged = () => { void refresh(); };
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener(notificationChanged, onChanged);

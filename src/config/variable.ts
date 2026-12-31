@@ -1,3 +1,5 @@
+// Danh mục lựa chọn dùng chung trên giao diện
+
 export const positionList = [
   {
     label: "Intern",

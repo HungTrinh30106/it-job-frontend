@@ -1,3 +1,5 @@
+// Hồ sơ doanh nghiệp
+
 "use client";
 import { useAuth } from "@/hooks/useAuth";
 import { FileUpload } from "@/app/components/uploadFile/FileUpload";
@@ -6,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { EditorMCE } from "@/app/components/editor/EditorMCE";
 
+// Hiển thị hồ sơ doanh nghiệp
 export default function Page() {
   const { infoCompany } = useAuth();
   const [logos, setLogos] = useState<any>([]);
@@ -70,6 +73,7 @@ export default function Page() {
     }
   }, [infoCompany]);
 
+  // Kiểm tra và gửi dữ liệu từ biểu mẫu
   const handleSubmit = (event: any) => {
     event.preventDefault();
     if (isValid) {

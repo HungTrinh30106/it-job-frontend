@@ -1,3 +1,5 @@
+// Tạo tin tuyển dụng
+
 "use client";
 
 import { EditorMCE } from "@/app/components/editor/EditorMCE";
@@ -9,6 +11,7 @@ import { toast } from "sonner";
 import { positionList, workingFormList } from "@/config/variable";
 import { JobLimitsFields, fromVietnamInput } from "@/app/components/job-limits/JobLimitsFields";
 
+// Hiển thị tạo tin tuyển dụng
 export default function Page() {
   const editorRef = useRef<any>(null);
   const [images, setImages] = useState<any>([]);
@@ -52,6 +55,7 @@ export default function Page() {
       });
   }, []);
 
+  // Kiểm tra và gửi dữ liệu từ biểu mẫu
   const handleSubmit = (event: any) => {
     event.preventDefault();
     if (isValid) {

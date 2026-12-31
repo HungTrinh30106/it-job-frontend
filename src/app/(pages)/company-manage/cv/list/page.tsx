@@ -1,3 +1,5 @@
+// Danh sách đơn ứng tuyển phía doanh nghiệp
+
 "use client";
 
 import { Pagination } from "@/app/components/pagination/Pagination";
@@ -16,6 +18,7 @@ import {
 } from "react-icons/fa6";
 import { toast } from "sonner";
 
+// Tải dữ liệu và hiển thị danh sách đơn ứng tuyển phía doanh nghiệp
 function PageContent() {
   const [cvList, setCvList] = useState<any>([]);
   const [pagination, setPagination] = useState<any>(null);
@@ -39,6 +42,7 @@ function PageContent() {
       });
   }, [page, count]);
 
+  // Gửi yêu cầu đổi trạng thái đơn ứng tuyển
   const handleChangeStatus = (id: string, status: string) => {
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/company/cv/change-status/${id}`, {
       method: "PATCH",
@@ -172,6 +176,7 @@ function PageContent() {
   );
 }
 
+// Hiển thị danh sách đơn ứng tuyển phía doanh nghiệp
 export default function Page() {
   return (
     <Suspense fallback={<div className="py-[60px] text-center">Đang tải...</div>}>

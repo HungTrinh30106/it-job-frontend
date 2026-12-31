@@ -1,3 +1,5 @@
+// Thanh đầu trang và điều khiển menu
+
 "use client";
 import Link from "next/link";
 import { FaBars } from "react-icons/fa6";
@@ -7,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { NotificationBell } from "@/app/components/notifications/NotificationBell";
 
+// Hiển thị thanh điều hướng và menu tài khoản
 export const Header = () => {
   const [openMenu, setOpenMenu] = useState(false);
   const menuRef = useRef<HTMLElement | null>(null);
@@ -16,6 +19,7 @@ export const Header = () => {
   useEffect(() => {
     if (!openMenu) return;
 
+    // Đóng menu khi nhấn bên ngoài
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target;
       if (

@@ -1,3 +1,5 @@
+// Chia sẻ trạng thái đăng nhập cho nút lưu việc
+
 "use client";
 
 import { createContext, useContext, ReactNode } from "react";
@@ -5,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 
 const SavedJobsAuthContext = createContext<{ isUser: boolean }>({ isUser: false });
 
+// Cung cấp trạng thái ứng viên cho các nút lưu việc
 export function SavedJobsAuth({ children }: { children: ReactNode }) {
   const { isLogin, infoUser } = useAuth();
   return (
@@ -14,4 +17,5 @@ export function SavedJobsAuth({ children }: { children: ReactNode }) {
   );
 }
 
+// Đọc trạng thái ứng viên từ context
 export const useSavedJobsAuth = () => useContext(SavedJobsAuthContext);

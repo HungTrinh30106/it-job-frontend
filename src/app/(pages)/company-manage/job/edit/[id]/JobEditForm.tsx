@@ -1,3 +1,5 @@
+// Biểu mẫu chỉnh sửa tin tuyển dụng
+
 "use client";
 
 import { EditorMCE } from "@/app/components/editor/EditorMCE";
@@ -8,6 +10,7 @@ import { toast } from "sonner";
 import { positionList, workingFormList } from "@/config/variable";
 import { JobLimitsFields, fromVietnamInput } from "@/app/components/job-limits/JobLimitsFields";
 
+// Nạp dữ liệu và gửi thay đổi của tin tuyển dụng
 export const JobEditForm = (props: { id: string }) => {
   const { id } = props;
   const editorRef = useRef<any>(null);
@@ -80,6 +83,7 @@ export const JobEditForm = (props: { id: string }) => {
     }
   }, [jobDetail]);
 
+  // Kiểm tra và gửi dữ liệu từ biểu mẫu
   const handleSubmit = (event: any) => {
     event.preventDefault();
     if (isValid) {

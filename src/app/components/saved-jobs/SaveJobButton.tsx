@@ -1,3 +1,5 @@
+// Nút lưu và bỏ lưu việc làm
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -6,6 +8,7 @@ import { FaHeart, FaRegHeart } from "react-icons/fa6";
 import { toast } from "sonner";
 import { useSavedJobsAuth } from "./SavedJobsAuth";
 
+// Hiển thị trạng thái lưu và xử lý thao tác lưu việc
 export function SaveJobButton({ jobId, onChange }: {
   jobId: string;
   onChange?: (saved: boolean) => void;
@@ -18,6 +21,7 @@ export function SaveJobButton({ jobId, onChange }: {
   const url = `${process.env.NEXT_PUBLIC_API_URL}/user/saved-jobs/${jobId}`;
 
   useEffect(() => {
+    // Đọc trạng thái lưu của ứng viên khi nút hiển thị.
     const controller = new AbortController();
     setReady(false);
     setSaved(false);
@@ -36,6 +40,7 @@ export function SaveJobButton({ jobId, onChange }: {
     return () => controller.abort();
   }, [isUser, url]);
 
+  // Lưu hoặc bỏ lưu việc và cập nhật nút
   const toggle = async () => {
     if (!isUser) {
       router.push("/user/login");
@@ -45,6 +50,7 @@ export function SaveJobButton({ jobId, onChange }: {
     setBusy(true);
     try {
       const res = await fetch(url, {
+        // Chọn API lưu hoặc bỏ lưu theo trạng thái hiện tại.
         method: saved ? "DELETE" : "POST",
         credentials: "include",
       });

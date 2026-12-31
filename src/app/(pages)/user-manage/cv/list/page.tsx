@@ -1,3 +1,5 @@
+// Danh sách đơn đã gửi
+
 "use client";
 
 import { Pagination } from "@/app/components/pagination/Pagination";
@@ -8,6 +10,7 @@ import { Suspense, useEffect, useState } from "react";
 import { FaBriefcase, FaCircleCheck, FaUserTie } from "react-icons/fa6";
 import { toast } from "sonner";
 
+// Tải dữ liệu và hiển thị danh sách đơn đã gửi
 function PageContent() {
   const [cvList, setCvList] = useState<any>([]);
   const [pagination, setPagination] = useState<any>(null);
@@ -31,6 +34,7 @@ function PageContent() {
       });
   }, [page, count]);
 
+  // Xác nhận và gửi yêu cầu rút đơn
   const handleWithdraw = (id: string) => {
     const isConfirm = confirm("Bạn có chắc muốn rút đơn này? Lịch sử đơn vẫn được lưu.");
     if (isConfirm) {
@@ -133,6 +137,7 @@ function PageContent() {
   );
 }
 
+// Hiển thị danh sách đơn đã gửi
 export default function Page() {
   return (
     <Suspense fallback={<div className="py-[60px] text-center">Đang tải...</div>}>

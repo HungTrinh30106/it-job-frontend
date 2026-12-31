@@ -1,3 +1,5 @@
+// Cấu hình ứng dụng Next.js
+
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {

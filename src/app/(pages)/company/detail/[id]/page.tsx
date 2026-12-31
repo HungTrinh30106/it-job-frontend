@@ -1,5 +1,8 @@
+// Trang chi tiết doanh nghiệp
+
 import { CompanyDetail } from "./CompanyDetail";
 
+// Hiển thị trang chi tiết doanh nghiệp
 export default async function Page({
   params,
 }: {

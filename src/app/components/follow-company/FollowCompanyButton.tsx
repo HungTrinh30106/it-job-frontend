@@ -1,3 +1,5 @@
+// Nút theo dõi doanh nghiệp
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -6,6 +8,7 @@ import { FaBell, FaRegBell } from "react-icons/fa6";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 
+// Hiển thị và cập nhật trạng thái theo dõi
 export function FollowCompanyButton({ companyId }: { companyId: string }) {
   const { isLogin, infoUser } = useAuth();
   const isUser = isLogin && Boolean(infoUser);
@@ -16,6 +19,7 @@ export function FollowCompanyButton({ companyId }: { companyId: string }) {
   const url = `${process.env.NEXT_PUBLIC_API_URL}/user/follow-companies/${companyId}`;
 
   useEffect(() => {
+    // Hủy yêu cầu khi nút không còn được hiển thị.
     const controller = new AbortController();
     setReady(false);
     setFollowing(false);
@@ -34,6 +38,7 @@ export function FollowCompanyButton({ companyId }: { companyId: string }) {
     return () => controller.abort();
   }, [isUser, url]);
 
+  // Theo dõi hoặc hủy theo dõi doanh nghiệp
   const toggle = async () => {
     if (!isUser) {
       router.push("/user/login");

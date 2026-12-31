@@ -1,3 +1,5 @@
+// Menu điều hướng trên máy tính và điện thoại
+
 "use client";
 
 import Link from "next/link";
@@ -10,6 +12,7 @@ type MenuItem = {
   children?: MenuItem[];
 };
 
+// Hiển thị các mục điều hướng và menu con
 export const HeaderMenu = (props: {
   openMenu: boolean;
   isLogin: boolean;
@@ -69,6 +72,7 @@ export const HeaderMenu = (props: {
       : []),
   ];
 
+  // Hiển thị một mục menu cùng các mục con
   const MenuItemComponent = ({
     item,
     level,
@@ -79,6 +83,7 @@ export const HeaderMenu = (props: {
     const hasChildren = Boolean(item.children && item.children.length > 0);
     const [isOpenMobile, setIsOpenMobile] = useState(false);
 
+    // Mở hoặc đóng menu con trên điện thoại
     const toggleMobileSubmenu = (e: React.MouseEvent) => {
       if (hasChildren) {
         e.preventDefault();

@@ -1,3 +1,6 @@
+// Chân trang dùng chung
+
+// Hiển thị thông tin ở cuối trang
 export const Footer = () => {
   return (
     <>

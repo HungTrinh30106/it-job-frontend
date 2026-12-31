@@ -1,6 +1,9 @@
+// Thẻ thông tin doanh nghiệp
+
 import Link from "next/link";
 import { FaUserTie } from "react-icons/fa6";
 
+// Hiển thị tóm tắt một doanh nghiệp
 export const CardCompany = (props: { item: any }) => {
   const { item } = props;
 

@@ -1,3 +1,5 @@
+// Quản lý tin tuyển dụng
+
 "use client";
 
 import { Pagination } from "@/app/components/pagination/Pagination";
@@ -9,6 +11,7 @@ import { FaBriefcase, FaUserTie } from "react-icons/fa";
 import { toast } from "sonner";
 import { JobLimitsInfo } from "@/app/components/job-limits/JobLimitsInfo";
 
+// Tải dữ liệu và hiển thị quản lý tin tuyển dụng
 function PageContent() {
   const [jobList, setJobList] = useState([]);
   const [pagination, setPagination] = useState<any>(null);
@@ -46,6 +49,7 @@ function PageContent() {
     published: "Xuất bản / mở lại", paused: "Tạm dừng", closed: "Đóng tin",
   };
 
+  // Lọc tin theo trạng thái trên URL
   const filterStatus = (value: string) => {
     const params = new URLSearchParams(searchParams.toString());
     params.delete("page");
@@ -54,6 +58,7 @@ function PageContent() {
     router.push(pathname + (params.size ? "?" + params.toString() : ""));
   };
 
+  // Gửi yêu cầu đổi trạng thái tin tuyển dụng
   const changeStatus = async (id: string, next: string) => {
     if (next === "closed" && !confirm("Đóng tin? Tin đã đóng không thể mở lại.")) return;
     try {
@@ -71,6 +76,7 @@ function PageContent() {
     }
   };
 
+  // Xác nhận và gửi yêu cầu xóa tin
   const handleDelete = (id: any) => {
     const isConfirm = confirm("Bạn có chắc chắn muốn xóa công việc này?");
     if (isConfirm) {
@@ -196,6 +202,7 @@ function PageContent() {
   );
 }
 
+// Hiển thị quản lý tin tuyển dụng
 export default function Page() {
   return (
     <Suspense fallback={<div className="py-[60px] text-center">Đang tải...</div>}>

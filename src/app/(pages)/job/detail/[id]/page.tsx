@@ -1,5 +1,8 @@
+// Chi tiết việc làm
+
 import { Detail } from "./Detail";
 
+// Hiển thị chi tiết việc làm
 export default async function Page({
   params,
 }: {
