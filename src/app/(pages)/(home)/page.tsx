@@ -2,13 +2,14 @@
 
 "use client";
 
+import type { CompanyInfo } from "@/types/api";
 import { CardCompany } from "@/app/components/card/CardCompany";
 import { Section1 } from "@/app/components/section/Section1";
 import { useEffect, useState } from "react";
 
 // Hiển thị trang chủ
 export default function Page() {
-  const [companyList, setCompanyList] = useState([]);
+  const [companyList, setCompanyList] = useState<CompanyInfo[]>([]);
 
   useEffect(() => {
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/company/list?limitItem=12`, {})
@@ -33,7 +34,7 @@ export default function Page() {
             Nhà tuyển dụng hàng đầu
           </h2>
           <div className="grid lg:grid-cols-3 grid-cols-2 sm:gap-x-[20px] gap-x-[10px] gap-y-[20px]">
-            {companyList.map((item: any, index) => (
+            {companyList.map((item, index) => (
               <CardCompany key={index} item={item} />
             ))}
           </div>

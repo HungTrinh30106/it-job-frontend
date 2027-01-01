@@ -2,6 +2,7 @@
 
 "use client";
 
+import type { UploadEntry, EditorHandle } from "@/types/api";
 import { EditorMCE } from "@/app/components/editor/EditorMCE";
 import { FileUpload } from "@/app/components/uploadFile/FileUpload";
 import JustValidate from "just-validate";
@@ -13,8 +14,8 @@ import { JobLimitsFields, fromVietnamInput } from "@/app/components/job-limits/J
 
 // Hiển thị tạo tin tuyển dụng
 export default function Page() {
-  const editorRef = useRef<any>(null);
-  const [images, setImages] = useState<any>([]);
+  const editorRef = useRef<EditorHandle | null>(null);
+  const [images, setImages] = useState<UploadEntry[]>([]);
   const [isValid, setIsValid] = useState(false);
 
   useEffect(() => {
@@ -56,12 +57,14 @@ export default function Page() {
   }, []);
 
   // Kiểm tra và gửi dữ liệu từ biểu mẫu
-  const handleSubmit = (event: any) => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
+    const fields = new FormData(form);
     if (isValid) {
-      const title = event.target.title.value;
-      const salaryMin = Number(event.target.salaryMin.value || 0);
-      const salaryMax = Number(event.target.salaryMax.value || 0);
+      const title = String(fields.get("title") ?? "");
+      const salaryMin = Number(String(fields.get("salaryMin") ?? "") || 0);
+      const salaryMax = Number(String(fields.get("salaryMax") ?? "") || 0);
       if (
         !Number.isFinite(salaryMin) || !Number.isFinite(salaryMax) ||
         salaryMin < 0 || salaryMax < 0 ||
@@ -70,21 +73,21 @@ export default function Page() {
         toast.error("Khoảng lương không hợp lệ");
         return;
       }
-      const position = event.target.position.value;
-      const workingForm = event.target.workingForm.value;
-      const technologies = event.target.technologies.value;
+      const position = String(fields.get("position") ?? "");
+      const workingForm = String(fields.get("workingForm") ?? "");
+      const technologies = String(fields.get("technologies") ?? "");
       const description = editorRef.current
         ? editorRef.current.getContent()
         : "";
 
       const formData = new FormData();
       try {
-        formData.append("applicationDeadline", fromVietnamInput(event.target.applicationDeadline.value));
+        formData.append("applicationDeadline", fromVietnamInput(String(fields.get("applicationDeadline") ?? "")));
       } catch {
         toast.error("Hạn ứng tuyển không hợp lệ");
         return;
       }
-      formData.append("openings", event.target.openings.value);
+      formData.append("openings", String(fields.get("openings") ?? ""));
       formData.append("title", title);
       formData.append("salaryMin", String(salaryMin));
       formData.append("salaryMax", String(salaryMax));
@@ -94,7 +97,7 @@ export default function Page() {
       formData.append("description", description);
 
       for (const item of images) {
-        formData.append("images", item.file);
+        if ("file" in item && item.file instanceof File) formData.append("images", item.file);
       }
 
       fetch(`${process.env.NEXT_PUBLIC_API_URL}/company/job/create`, {
@@ -110,7 +113,7 @@ export default function Page() {
           if (data.code == "success") {
             toast.success(data.message);
             // Xóa dữ liệu trong form
-            event.target.reset();
+            form.reset();
             setImages([]);
           }
         });
@@ -199,7 +202,7 @@ export default function Page() {
                   id="position"
                   className="w-[100%] h-[46px] border border-[#DEDEDE] rounded-[4px] py-[14px] px-[20px] font-[500] text-[14px] text-black"
                 >
-                  {positionList.map((item: any, index: number) => (
+                  {positionList.map((item, index) => (
                     <option value={item.value} key={index}>
                       {item.label}
                     </option>
@@ -218,7 +221,7 @@ export default function Page() {
                   id="workingForm"
                   className="w-[100%] h-[46px] border border-[#DEDEDE] rounded-[4px] py-[14px] px-[20px] font-[500] text-[14px] text-black"
                 >
-                  {workingFormList.map((item: any, index: number) => (
+                  {workingFormList.map((item, index) => (
                     <option value={item.value} key={index}>
                       {item.label}
                     </option>

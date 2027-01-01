@@ -1,6 +1,7 @@
 // Chi tiết đơn ứng tuyển của ứng viên
 
 "use client";
+import type { ApplicationInfo } from "@/types/api";
 import { cvStatusList, positionList, workingFormList } from "@/config/variable";
 import { ApplicationHistory } from "@/app/components/applications/ApplicationHistory";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import { toast } from "sonner";
 // Tải và hiển thị chi tiết đơn ứng tuyển của ứng viên
 export const Detail = (props: { id: string }) => {
   const { id } = props;
-  const [cvDetail, setCvDetail] = useState<any>(null);
+  const [cvDetail, setCvDetail] = useState<ApplicationInfo | null>(null);
 
   useEffect(() => {
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/cv/detail/${id}`, {
@@ -27,8 +28,8 @@ export const Detail = (props: { id: string }) => {
       });
   }, [id]);
 
-  let position: any = null;
-  let workingForm: any = null;
+  let position: (typeof positionList)[number] | undefined;
+  let workingForm: (typeof positionList)[number] | undefined;
   if (cvDetail) {
     position = positionList.find((i) => i.value == cvDetail.position);
     workingForm = workingFormList.find((i) => i.value == cvDetail.workingForm);
@@ -96,7 +97,7 @@ export const Detail = (props: { id: string }) => {
             Hình thức làm việc: <b>{workingForm?.label}</b>
           </div>
           <div className="font-[400] text-[16px] text-black mb-[10px]">
-            Công nghệ: <b>{cvDetail.technologies.join(", ")}</b>
+              Công nghệ: <b>{cvDetail.technologies?.map((item) => typeof item === "string" ? item : item.name).join(", ")}</b>
           </div>
           <Link
             href={`/job/detail/${cvDetail.jobId}`}

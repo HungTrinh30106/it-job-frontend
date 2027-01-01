@@ -2,6 +2,7 @@
 
 "use client";
 
+import type { UploadEntry } from "@/types/api";
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { FileUpload } from "@/app/components/uploadFile/FileUpload";
@@ -16,7 +17,7 @@ export const ApplyForm = ({ jobId }: { jobId: string }) => {
   const [candidate, setCandidate] = useState<Candidate | null>(null);
   const [phone, setPhone] = useState("");
   const [coverLetter, setCoverLetter] = useState("");
-  const [files, setFiles] = useState<any[]>([]);
+  const [files, setFiles] = useState<UploadEntry[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [applicationId, setApplicationId] = useState<string | null>(null);
@@ -25,7 +26,6 @@ export const ApplyForm = ({ jobId }: { jobId: string }) => {
   useEffect(() => {
     // Kiểm tra phiên đăng nhập trước khi cho nộp đơn.
     const controller = new AbortController();
-    setAuth("loading");
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/check`, {
       credentials: "include", signal: controller.signal,
     })
@@ -51,8 +51,6 @@ export const ApplyForm = ({ jobId }: { jobId: string }) => {
     // Chỉ kiểm tra đơn hiện có khi đã đăng nhập bằng tài khoản ứng viên.
     if (auth !== "candidate") return;
     const controller = new AbortController();
-    setCheck("loading");
-    setApplicationId(null);
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/job/apply/status/${jobId}`, {
       credentials: "include", signal: controller.signal,
     }).then(async (response) => {
@@ -64,10 +62,18 @@ export const ApplyForm = ({ jobId }: { jobId: string }) => {
     return () => controller.abort();
   }, [auth, jobId, attempt]);
 
+  // Đặt lại trạng thái khi người dùng yêu cầu kiểm tra lại.
+  const retry = () => {
+    setAuth("loading");
+    setCheck("loading");
+    setApplicationId(null);
+    setAttempt((value) => value + 1);
+  };
+
   // Gửi CV, thông tin liên hệ và thư ứng tuyển
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const file = files[0]?.file;
+    const file = files[0] && "file" in files[0] ? files[0].file : null;
     if (!(file instanceof File)) {
       toast.error("Vui lòng tải lên file CV PDF!");
       return;
@@ -87,7 +93,7 @@ export const ApplyForm = ({ jobId }: { jobId: string }) => {
       const data = await response.json();
       if (!response.ok || data.code !== "success") {
         if (response.status === 409 && data.applicationId) setApplicationId(data.applicationId);
-        else if (response.status === 409) setAttempt((n) => n + 1);
+        else if (response.status === 409) retry();
         toast.error(data.message || "Không thể gửi đơn ứng tuyển");
         return;
       }
@@ -103,14 +109,14 @@ export const ApplyForm = ({ jobId }: { jobId: string }) => {
   };
 
   if (auth === "loading") return <p role="status">Đang kiểm tra đăng nhập...</p>;
-  if (auth === "error") return <p>Không thể kiểm tra đăng nhập. <button type="button" className="text-[#0088FF] underline" onClick={() => setAttempt((n) => n + 1)}>Thử lại</button></p>;
+    if (auth === "error") return <p>Không thể kiểm tra đăng nhập. <button type="button" className="text-[#0088FF] underline" onClick={retry}>Thử lại</button></p>;
   if (auth === "guest" || !candidate) {
     const returnTo = `/job/detail/${jobId}#boxApply`;
     return <p>Vui lòng <Link className="font-semibold text-[#0088FF] underline" href={`/user/login?returnTo=${encodeURIComponent(returnTo)}`}>đăng nhập ứng viên</Link> để gửi CV.</p>;
   }
 
   if (check === "loading") return <p role="status">Đang kiểm tra đơn ứng tuyển...</p>;
-  if (check === "error") return <p>Không thể kiểm tra đơn ứng tuyển. <button type="button" className="text-[#0088FF] underline" onClick={() => setAttempt((n) => n + 1)}>Thử lại</button></p>;
+    if (check === "error") return <p>Không thể kiểm tra đơn ứng tuyển. <button type="button" className="text-[#0088FF] underline" onClick={retry}>Thử lại</button></p>;
   if (applicationId) return <p>Bạn đã ứng tuyển công việc này. <Link className="font-semibold text-[#0088FF] underline" href={`/user-manage/cv/detail/${applicationId}`}>Xem đơn đã gửi</Link></p>;
 
   return (

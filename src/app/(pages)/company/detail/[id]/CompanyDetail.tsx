@@ -2,6 +2,8 @@
 
 "use client";
 
+import Image from "next/image";
+import type { CompanyInfo, JobInfo } from "@/types/api";
 import { CardJob } from "@/app/components/card/CardJob";
 import { useEffect, useState } from "react";
 import { FaLocationDot } from "react-icons/fa6";
@@ -12,8 +14,8 @@ import { FollowCompanyButton } from "@/app/components/follow-company/FollowCompa
 export const CompanyDetail = (props: { id: string }) => {
   const { id } = props;
 
-  const [companyDetail, setCompanyDetail] = useState<any>({});
-  const [jobList, setJobList] = useState<any>([]);
+  const [companyDetail, setCompanyDetail] = useState<CompanyInfo | null>(null);
+  const [jobList, setJobList] = useState<JobInfo[]>([]);
 
   useEffect(() => {
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/company/detail/${id}`, {
@@ -38,9 +40,9 @@ export const CompanyDetail = (props: { id: string }) => {
           <div className="contain">
             <div className="border-[1px] border-[#DEDEDE] rounded-[8px] p-[20px] bg-white">
               <div className="flex sm:items-center gap-[16px] sm:flex-row flex-col">
-                <img
-                  src={companyDetail.logo}
-                  alt={companyDetail.companyName}
+                <Image width={400} height={240} unoptimized
+                  src={companyDetail.logo || "/assets/images/bg-card.svg"}
+                  alt={companyDetail.companyName ?? ""}
                   className="w-[100px] aspect-square rounded-[4px] object-cover"
                 />
                 <div className="flex-1">
@@ -91,7 +93,7 @@ export const CompanyDetail = (props: { id: string }) => {
             </div>
             <div className="border-[1px] border-[#DEDEDE] rounded-[8px] p-[20px] bg-white mt-[20px]">
               <div
-                dangerouslySetInnerHTML={{ __html: companyDetail.description }}
+                dangerouslySetInnerHTML={{ __html: companyDetail.description ?? "" }}
               />
             </div>
             <div className="mt-[30px]">
@@ -99,7 +101,7 @@ export const CompanyDetail = (props: { id: string }) => {
                 Công ty có 6 việc làm
               </h2>
               <div className="grid lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-[20px]">
-                {jobList.map((item: any, index: number) => (
+                {jobList.map((item, index) => (
                   <CardJob key={index} item={item} />
                 ))}
               </div>

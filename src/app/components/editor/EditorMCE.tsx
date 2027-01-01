@@ -1,11 +1,12 @@
 // Trình soạn thảo nội dung định dạng
 
+import type { EditorHandle } from "@/types/api";
 import { Editor } from "@tinymce/tinymce-react";
 
 // Cung cấp trình soạn thảo nội dung
 export const EditorMCE = (props: {
   value?: string;
-  editorRef: any;
+  editorRef: React.RefObject<EditorHandle | null>;
   id: string;
 }) => {
   const { value = "", editorRef, id = "" } = props;

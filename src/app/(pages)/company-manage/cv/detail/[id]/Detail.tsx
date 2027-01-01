@@ -2,6 +2,7 @@
 
 "use client";
 
+import type { ApplicationInfo } from "@/types/api";
 import { cvStatusList, positionList, workingFormList } from "@/config/variable";
 import { ApplicationHistory } from "@/app/components/applications/ApplicationHistory";
 import Link from "next/link";
@@ -11,10 +12,10 @@ import { toast } from "sonner";
 // Tải và hiển thị chi tiết đơn ứng tuyển cho doanh nghiệp
 export function Detail(props: { id: string }) {
   const { id } = props;
-  const [cvDetail, setCvDetail] = useState<any>({});
-  const position = positionList.find((i) => i.value == cvDetail.position);
+  const [cvDetail, setCvDetail] = useState<ApplicationInfo | null>(null);
+  const position = positionList.find((i) => i.value == cvDetail?.position);
   const workingForm = workingFormList.find(
-    (i) => i.value == cvDetail.workingForm,
+    (i) => i.value == cvDetail?.workingForm,
   );
 
   useEffect(() => {
@@ -99,10 +100,10 @@ export function Detail(props: { id: string }) {
               <div className="font-[400] text-[16px] text-black mb-[10px]">
                 Công nghệ:{" "}
                 <b>
-                  {cvDetail.technologies?.map((item: any, index: number) => (
+                  {cvDetail.technologies?.map((item, index) => (
                     <span key={index}>
-                      {item.name ?? item}
-                      {index < cvDetail.technologies.length - 1 ? ", " : ""}
+                          {typeof item === "string" ? item : item.name}
+                    {index < (cvDetail.technologies?.length ?? 0) - 1 ? ", " : ""}
                     </span>
                   ))}
                 </b>

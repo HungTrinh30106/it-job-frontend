@@ -1,6 +1,8 @@
 // Hồ sơ doanh nghiệp
 
 "use client";
+import type { UploadEntry, CityInfo, EditorHandle } from "@/types/api";
+import type { CompanyInfo } from "@/types/api";
 import { useAuth } from "@/hooks/useAuth";
 import { FileUpload } from "@/app/components/uploadFile/FileUpload";
 import JustValidate from "just-validate";
@@ -8,13 +10,20 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { EditorMCE } from "@/app/components/editor/EditorMCE";
 
-// Hiển thị hồ sơ doanh nghiệp
+// Chờ thông tin tài khoản trước khi khởi tạo biểu mẫu.
 export default function Page() {
   const { infoCompany } = useAuth();
-  const [logos, setLogos] = useState<any>([]);
+  return infoCompany ? <CompanyProfileForm key={infoCompany.id} infoCompany={infoCompany} /> : null;
+}
+
+// Hiển thị hồ sơ doanh nghiệp
+function CompanyProfileForm({ infoCompany }: { infoCompany: CompanyInfo }) {
+  const [logos, setLogos] = useState<UploadEntry[]>(() =>
+    infoCompany.logo ? [{ source: infoCompany.logo, options: { type: "local" } }] : [],
+  );
   const [isValid, setIsValid] = useState(false);
-  const [cityList, setCityList] = useState<any>([]);
-  const editorRef = useRef<any>(null);
+  const [cityList, setCityList] = useState<CityInfo[]>([]);
+  const editorRef = useRef<EditorHandle | null>(null);
 
   useEffect(() => {
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/city/list`, {
@@ -30,15 +39,6 @@ export default function Page() {
 
   useEffect(() => {
     if (infoCompany) {
-      // Hiển thị logo mặc định
-      if (infoCompany.logo) {
-        setLogos([
-          {
-            source: infoCompany.logo,
-          },
-        ]);
-      }
-
       //validate dữ liệu
       const validator = new JustValidate("#profileForm");
 
@@ -70,23 +70,26 @@ export default function Page() {
         .onSuccess(() => {
           setIsValid(true);
         });
+      return () => validator.destroy();
     }
   }, [infoCompany]);
 
   // Kiểm tra và gửi dữ liệu từ biểu mẫu
-  const handleSubmit = (event: any) => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
+    const fields = new FormData(form);
     if (isValid) {
-      const companyName = event.target.companyName.value;
-      const logo = logos.length > 0 ? logos[0].file : null;
-      const city = event.target.city.value;
-      const address = event.target.address.value;
-      const companyModel = event.target.companyModel.value;
-      const companyEmployees = event.target.companyEmployees.value;
-      const workingTime = event.target.workingTime.value;
-      const workOverTime = event.target.workOverTime.value;
-      const email = event.target.email.value;
-      const phone = event.target.phone.value;
+      const companyName = String(fields.get("companyName") ?? "");
+      const logo = logos.length > 0 ? ("file" in logos[0] ? logos[0].file : null) : null;
+      const city = String(fields.get("city") ?? "");
+      const address = String(fields.get("address") ?? "");
+      const companyModel = String(fields.get("companyModel") ?? "");
+      const companyEmployees = String(fields.get("companyEmployees") ?? "");
+      const workingTime = String(fields.get("workingTime") ?? "");
+      const workOverTime = String(fields.get("workOverTime") ?? "");
+      const email = String(fields.get("email") ?? "");
+      const phone = String(fields.get("phone") ?? "");
       const description = editorRef.current
         ? editorRef.current.getContent()
         : "";
@@ -182,7 +185,7 @@ export default function Page() {
                       className="w-[100%] h-[46px] border border-[#DEDEDE] rounded-[4px] py-[14px] px-[20px] font-[500] text-[14px] text-black"
                       defaultValue={infoCompany.city}
                     >
-                      {cityList.map((item: any) => {
+                      {cityList.map((item) => {
                         return (
                           <option key={item._id} value={item._id}>
                             {item.name}

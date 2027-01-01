@@ -2,6 +2,7 @@
 
 "use client";
 
+import type { PaginationData } from "@/types/api";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -36,22 +37,23 @@ export function NotificationList({ role }: { role: NotificationRole }) {
   const pathname = usePathname();
   const page = useSearchParams().get("page") || "1";
   const [items, setItems] = useState<Notification[]>([]);
-  const [pagination, setPagination] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [pagination, setPagination] = useState<PaginationData | null>(null);
   const [revision, setRevision] = useState(0);
+  const requestKey = `${role}:${page}:${revision}`;
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const loading = loadedKey !== requestKey;
+  const [error, setError] = useState("");
   const [opening, setOpening] = useState<string | null>(null);
 
   useEffect(() => {
     // Tải thông báo theo trang và hủy khi không còn cần.
     const controller = new AbortController();
-    setLoading(true);
-    setError("");
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/${role}/notifications?page=${encodeURIComponent(page)}`, {
       credentials: "include", signal: controller.signal,
     }).then(async (res) => {
       const data = await res.json();
       if (!res.ok || data.code !== "success") throw new Error();
+      setError("");
       setItems(data.notifications);
       setPagination(data.pagination);
       if (String(data.pagination.currentPage) !== page) {
@@ -63,9 +65,9 @@ export function NotificationList({ role }: { role: NotificationRole }) {
       }
     }).catch(() => {
       if (!controller.signal.aborted) setError("Không tải được thông báo.");
-    }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    }).finally(() => { if (!controller.signal.aborted) setLoadedKey(requestKey); });
     return () => controller.abort();
-  }, [role, page, revision, pathname, router]);
+  }, [role, page, requestKey, pathname, router]);
 
   // Đánh dấu đã đọc và mở chi tiết đơn
   const open = async (item: Notification) => {

@@ -2,6 +2,7 @@
 
 "use client";
 
+import type { PaginationData, JobInfo } from "@/types/api";
 import { CardJob } from "@/app/components/card/CardJob";
 import { Pagination } from "@/app/components/pagination/Pagination";
 import { Section1 } from "@/app/components/section/Section1";
@@ -59,7 +60,7 @@ function SalaryFilter({
 
 // Tải dữ liệu và hiển thị tìm kiếm và lọc việc làm
 function PageContent() {
-  const [jobList, setJobList] = useState<any>([]);
+  const [jobList, setJobList] = useState<JobInfo[]>([]);
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -74,7 +75,7 @@ function PageContent() {
   const postedWithin = params.get("postedWithin") || "";
   const sortBy = params.get("sortBy") || "newest";
   const queryString = params.toString();
-  const [pagination, setPagination] = useState<any>(null);
+  const [pagination, setPagination] = useState<PaginationData | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -101,7 +102,7 @@ function PageContent() {
   }, [queryString]);
 
   // Cập nhật bộ lọc trên URL và quay về trang đầu
-  const handleFilter = (e: any, name: string) => {
+  const handleFilter = (e: React.ChangeEvent<HTMLSelectElement>, name: string) => {
     const value = e.target.value;
 
     // 1. Tạo bản sao của search params hiện tại
@@ -159,7 +160,7 @@ function PageContent() {
               value={position}
             >
               <option value="">Cấp bậc</option>
-              {positionList.map((item: any, index: number) => (
+              {positionList.map((item, index) => (
                 <option key={index} value={item.value}>
                   {item.label}
                 </option>
@@ -173,7 +174,7 @@ function PageContent() {
               value={workingForm}
             >
               <option value="">Hình thức làm việc</option>
-              {workingFormList.map((item: any, index: number) => (
+              {workingFormList.map((item, index) => (
                 <option key={index} value={item.value}>
                   {item.label}
                 </option>
@@ -196,7 +197,7 @@ function PageContent() {
             </select>
           </div>
           <div className="grid lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-[20px]">
-            {jobList.map((item: any) => (
+            {jobList.map((item) => (
               <CardJob key={item.id} item={item} />
             ))}
           </div>
