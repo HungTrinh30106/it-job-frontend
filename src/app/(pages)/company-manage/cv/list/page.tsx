@@ -2,6 +2,7 @@
 
 "use client";
 
+import type { PaginationData, ApplicationInfo } from "@/types/api";
 import { Pagination } from "@/app/components/pagination/Pagination";
 import { cvStatusList, positionList, workingFormList } from "@/config/variable";
 import { applicationStatusActionLabels } from "@/app/components/applications/ApplicationHistory";
@@ -21,8 +22,8 @@ import { toast } from "sonner";
 
 // Tải dữ liệu và hiển thị danh sách đơn ứng tuyển phía doanh nghiệp
 function PageContent() {
-  const [cvList, setCvList] = useState<any>([]);
-  const [pagination, setPagination] = useState<any>(null);
+  const [cvList, setCvList] = useState<ApplicationInfo[]>([]);
+  const [pagination, setPagination] = useState<PaginationData | null>(null);
   const searchParams = useSearchParams();
   const page = searchParams.get("page") || "1";
   const [count, setCount] = useState(0);
@@ -77,7 +78,7 @@ function PageContent() {
           </h1>
           {cvList && (
             <div className="grid lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-[20px]">
-              {cvList.map((item: any) => {
+              {cvList.map((item) => {
                 const position = positionList.find(
                   (i) => i.value == item.position,
                 );

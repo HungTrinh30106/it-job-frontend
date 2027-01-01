@@ -13,32 +13,31 @@ export function SaveJobButton({ jobId, onChange }: {
   jobId: string;
   onChange?: (saved: boolean) => void;
 }) {
-  const { isUser } = useSavedJobsAuth();
+  const { isUser, userId } = useSavedJobsAuth();
   const router = useRouter();
-  const [saved, setSaved] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [result, setResult] = useState<{ key: string; saved: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const url = `${process.env.NEXT_PUBLIC_API_URL}/user/saved-jobs/${jobId}`;
+  const key = userId ? url + ":" + userId : "";
+  const ready = Boolean(key && result?.key === key);
+  const saved = ready ? Boolean(result?.saved) : false;
 
   useEffect(() => {
     // Đọc trạng thái lưu của ứng viên khi nút hiển thị.
     const controller = new AbortController();
-    setReady(false);
-    setSaved(false);
     if (isUser) {
       fetch(url, { credentials: "include", signal: controller.signal })
         .then((res) => res.json())
         .then((data) => {
           if (data.code !== "success") throw new Error(data.message);
-          setSaved(data.saved);
-          setReady(true);
+          setResult({ key, saved: data.saved });
         })
         .catch((error) => {
           if (error.name !== "AbortError") toast.error("Không tải được trạng thái lưu");
         });
     }
     return () => controller.abort();
-  }, [isUser, url]);
+  }, [isUser, url, key]);
 
   // Lưu hoặc bỏ lưu việc và cập nhật nút
   const toggle = async () => {
@@ -56,7 +55,7 @@ export function SaveJobButton({ jobId, onChange }: {
       });
       const data = await res.json();
       if (data.code !== "success") throw new Error(data.message);
-      setSaved(!saved);
+      setResult({ key, saved: !saved });
       onChange?.(!saved);
       toast.success(data.message);
     } catch (error) {

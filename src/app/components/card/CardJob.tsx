@@ -1,5 +1,7 @@
 // Thẻ thông tin việc làm
 
+import Image from "next/image";
+import type { JobInfo } from "@/types/api";
 import { positionList, workingFormList } from "@/config/variable";
 import Link from "next/link";
 import { FaBriefcase, FaLocationDot, FaUserTie } from "react-icons/fa6";
@@ -7,7 +9,7 @@ import { SaveJobButton } from "../saved-jobs/SaveJobButton";
 import { JobLimitsInfo } from "../job-limits/JobLimitsInfo";
 
 // Hiển thị tóm tắt một việc làm
-export function CardJob(props: { item: any }) {
+export function CardJob(props: { item: JobInfo }) {
   const { item } = props;
 
   const position = positionList.find((i) => i.value === item.position);
@@ -25,9 +27,9 @@ export function CardJob(props: { item: any }) {
         <Link href={`/job/detail/${item.id}`}>
           <div className="py-[20px] px-[16px] text-center inner-body">
             <div className="w-[117px] aspect-square bg-white rounded-[8px] mx-auto flex items-center justify-center inner-image mb-[20px]">
-              <img
-                src={item.companyLogo}
-                alt={item.companyName}
+              <Image width={400} height={240} unoptimized
+                src={item.companyLogo || "/assets/images/bg-card.svg"}
+                alt={item.companyName ?? ""}
                 className="p-[10px] w-full h-full object-contain"
               />
             </div>

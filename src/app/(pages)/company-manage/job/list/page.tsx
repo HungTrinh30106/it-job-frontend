@@ -2,6 +2,7 @@
 
 "use client";
 
+import type { PaginationData, JobInfo } from "@/types/api";
 import { Pagination } from "@/app/components/pagination/Pagination";
 import { positionList, workingFormList } from "@/config/variable";
 import Link from "next/link";
@@ -13,8 +14,8 @@ import { JobLimitsInfo } from "@/app/components/job-limits/JobLimitsInfo";
 
 // Tải dữ liệu và hiển thị quản lý tin tuyển dụng
 function PageContent() {
-  const [jobList, setJobList] = useState([]);
-  const [pagination, setPagination] = useState<any>(null);
+  const [jobList, setJobList] = useState<JobInfo[]>([]);
+  const [pagination, setPagination] = useState<PaginationData | null>(null);
   const searchParams = useSearchParams();
   const page = searchParams.get("page") || "1";
   const status = searchParams.get("status") || "";
@@ -77,7 +78,7 @@ function PageContent() {
   };
 
   // Xác nhận và gửi yêu cầu xóa tin
-  const handleDelete = (id: any) => {
+  const handleDelete = (id: string) => {
     const isConfirm = confirm("Bạn có chắc chắn muốn xóa công việc này?");
     if (isConfirm) {
       fetch(`${process.env.NEXT_PUBLIC_API_URL}/company/job/delete/${id}`, {
@@ -122,7 +123,7 @@ function PageContent() {
             </select>
           </label>
           <div className="grid lg:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-[20px]">
-            {jobList.map((item: any) => {
+            {jobList.map((item) => {
               const position = positionList.find(
                 (i) => i.value === item.position,
               );

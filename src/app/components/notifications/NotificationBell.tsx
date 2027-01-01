@@ -12,13 +12,14 @@ export const notificationChanged = "application-notifications-changed";
 
 // Theo dõi số thông báo chưa đọc và mở trang thông báo
 export function NotificationBell({ role }: { role: NotificationRole }) {
-  const [unread, setUnread] = useState(0);
+  const [count, setCount] = useState<{ key: string; unread: number } | null>(null);
   const pathname = usePathname();
+  const key = role + ":" + pathname;
+  const unread = count?.key === key ? count.unread : 0;
 
   useEffect(() => {
     // Hủy yêu cầu khi đổi trang hoặc tháo thành phần.
     const controller = new AbortController();
-    setUnread(0);
     // Lấy lại số thông báo chưa đọc
     const refresh = async () => {
       try {
@@ -26,7 +27,7 @@ export function NotificationBell({ role }: { role: NotificationRole }) {
           credentials: "include", signal: controller.signal,
         });
         const data = await res.json();
-        if (res.ok && data.code === "success" && !controller.signal.aborted) setUnread(data.unread);
+        if (res.ok && data.code === "success" && !controller.signal.aborted) setCount({ key, unread: data.unread });
       } catch {
         // Thử lại ở lần làm mới tiếp theo.
       }
@@ -46,7 +47,7 @@ export function NotificationBell({ role }: { role: NotificationRole }) {
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener(notificationChanged, onChanged);
     };
-  }, [role, pathname]);
+  }, [role, key]);
 
   return (
     <Link href={`/${role}-manage/notifications`} aria-label={`Thông báo, ${unread} chưa đọc`}

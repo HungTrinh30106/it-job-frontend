@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Tài liệu cá nhân chỉ lưu trên máy
+/AGENTS.md
+/docs/learning/
+/hoc-tap/

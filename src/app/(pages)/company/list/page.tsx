@@ -1,6 +1,7 @@
 // Danh sách doanh nghiệp
 
 "use client";
+import type { PaginationData } from "@/types/api";
 import { CardCompany } from "@/app/components/card/CardCompany";
 import { Pagination } from "@/app/components/pagination/Pagination";
 import { useSearchParams } from "next/navigation";
@@ -9,7 +10,7 @@ import { Suspense, useEffect, useState } from "react";
 // Tải dữ liệu và hiển thị danh sách doanh nghiệp
 function PageContent() {
   const [companyList, setCompanyList] = useState([]);
-  const [pagination, setPagination] = useState<any>(null);
+  const [pagination, setPagination] = useState<PaginationData | null>(null);
   const params = useSearchParams();
   const page = params.get("page") || "1";
 
@@ -36,7 +37,7 @@ function PageContent() {
             Danh sách công ty
           </h2>
           <div className="grid lg:grid-cols-3 grid-cols-2 sm:gap-x-[20px] gap-x-[10px] gap-y-[20px]">
-            {companyList.map((item: any, index) => (
+            {companyList.map((item, index) => (
               <CardCompany key={index} item={item} />
             ))}
           </div>

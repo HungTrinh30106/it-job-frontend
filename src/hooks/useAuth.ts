@@ -1,13 +1,14 @@
 // Đọc trạng thái đăng nhập của tài khoản
 
+import type { UserInfo, CompanyInfo } from "@/types/api";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 // Đọc phiên đăng nhập và thông tin tài khoản theo đường dẫn
 export const useAuth = () => {
   const [isLogin, setIsLogin] = useState(false);
-  const [infoUser, setInfoUser] = useState<any>(null);
-  const [infoCompany, setInfoCompany] = useState<any>(null);
+  const [infoUser, setInfoUser] = useState<UserInfo | null>(null);
+  const [infoCompany, setInfoCompany] = useState<CompanyInfo | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {

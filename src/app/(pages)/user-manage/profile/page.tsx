@@ -1,29 +1,29 @@
 // Hồ sơ ứng viên
 
 "use client";
+import type { UploadEntry } from "@/types/api";
+import type { UserInfo } from "@/types/api";
 import { useAuth } from "@/hooks/useAuth";
 import { FileUpload } from "@/app/components/uploadFile/FileUpload";
 import JustValidate from "just-validate";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-// Hiển thị hồ sơ ứng viên
+// Chờ thông tin tài khoản trước khi khởi tạo biểu mẫu.
 export default function Page() {
   const { infoUser } = useAuth();
-  const [avatars, setAvatars] = useState<any>([]);
+  return infoUser ? <UserProfileForm key={infoUser.id} infoUser={infoUser} /> : null;
+}
+
+// Hiển thị hồ sơ ứng viên
+function UserProfileForm({ infoUser }: { infoUser: UserInfo }) {
+  const [avatars, setAvatars] = useState<UploadEntry[]>(() =>
+    infoUser.avatar ? [{ source: infoUser.avatar, options: { type: "local" } }] : [],
+  );
   const [isValid, setIsValid] = useState(false);
 
   useEffect(() => {
     if (infoUser) {
-      // Hiển thị avatar mặc định
-      if (infoUser.avatar) {
-        setAvatars([
-          {
-            source: infoUser.avatar,
-          },
-        ]);
-      }
-
       //validate dữ liệu
       const validator = new JustValidate("#profileForm");
 
@@ -60,17 +60,20 @@ export default function Page() {
         .onSuccess(() => {
           setIsValid(true);
         });
+      return () => validator.destroy();
     }
   }, [infoUser]);
 
   // Kiểm tra và gửi dữ liệu từ biểu mẫu
-  const handleSubmit = (event: any) => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
+    const fields = new FormData(form);
     if (isValid) {
-      const fullName = event.target.fullName.value;
-      const email = event.target.email.value;
-      const phone = event.target.phone.value;
-      const avatar = avatars.length > 0 ? avatars[0].file : null;
+      const fullName = String(fields.get("fullName") ?? "");
+      const email = String(fields.get("email") ?? "");
+      const phone = String(fields.get("phone") ?? "");
+      const avatar = avatars.length > 0 ? ("file" in avatars[0] ? avatars[0].file : null) : null;
 
       const formData = new FormData();
       formData.append("fullName", fullName);

@@ -2,6 +2,9 @@
 
 "use client";
 
+import type { FilePondFile } from "filepond";
+import type { UploadEntry } from "@/types/api";
+import { useMemo } from "react";
 import FilePondPluginFileValidateType from "filepond-plugin-file-validate-type";
 import FilePondPluginImagePreview from "filepond-plugin-image-preview";
 import { FilePond, registerPlugin } from "react-filepond";
@@ -11,8 +14,8 @@ import "filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css";
 registerPlugin(FilePondPluginFileValidateType, FilePondPluginImagePreview);
 
 interface FileUploadProps {
-  files: any[];
-  onUpdateFiles: (files: any[]) => void;
+  files: UploadEntry[];
+  onUpdateFiles: (files: FilePondFile[]) => void;
   name?: string;
   labelIdle: string;
   acceptedFileTypes?: string[];
@@ -34,9 +37,10 @@ export const FileUpload = ({
   allowReorder = false,
   required = false,
 }: FileUploadProps) => {
+  const sources = useMemo(() => files.map((file) => file.source), [files]);
   return (
     <FilePond
-      files={files}
+      files={sources}
       onupdatefiles={onUpdateFiles}
       name={name}
       labelIdle={labelIdle}

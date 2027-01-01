@@ -78,10 +78,13 @@ export default function Page() {
           },
         },
       ])
-      .onSuccess((event: any) => {
-        const fullName = event.target.fullName.value;
-        const email = event.target.email.value;
-        const password = event.target.password.value;
+      .onSuccess((event?: Event) => {
+        const form = event?.target;
+        if (!(form instanceof HTMLFormElement)) return;
+        const fields = new FormData(form);
+        const fullName = String(fields.get("fullName") ?? "");
+        const email = String(fields.get("email") ?? "");
+        const password = String(fields.get("password") ?? "");
 
         const dataFinal = {
           fullName: fullName,
@@ -111,7 +114,8 @@ export default function Page() {
             console.log(error);
           });
       });
-  }, []);
+    return () => validator.destroy();
+  }, [router]);
 
   return (
     <>

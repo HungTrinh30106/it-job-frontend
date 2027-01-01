@@ -1,10 +1,11 @@
 // Điều hướng giữa các trang kết quả
 
+import type { PaginationData } from "@/types/api";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 // Hiển thị các nút chuyển trang
 export const Pagination = (props: {
-  pagination: any;
+  pagination: PaginationData | null;
   totalItemInPage: number;
 }) => {
   const { pagination, totalItemInPage } = props;
@@ -13,7 +14,7 @@ export const Pagination = (props: {
   const searchParams = useSearchParams();
 
   // Cập nhật tham số trang trên URL
-  const handlePagination = (event: any) => {
+  const handlePagination = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const value = event.target.value;
 
     // 1. Tạo bản sao của search params hiện tại

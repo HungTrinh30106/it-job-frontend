@@ -2,6 +2,7 @@
 
 "use client";
 
+import type { PaginationData } from "@/types/api";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -30,16 +31,16 @@ function SavedJobsContent() {
   const pathname = usePathname();
   const page = useSearchParams().get("page") || "1";
   const [jobs, setJobs] = useState<SavedRecord[]>([]);
-  const [pagination, setPagination] = useState<any>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [pagination, setPagination] = useState<PaginationData | null>(null);
   const [revision, setRevision] = useState(0);
+  const requestKey = `${isUser}:${page}:${revision}`;
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const loading = loadedKey !== requestKey;
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (!isUser) return;
     const controller = new AbortController();
-    setLoading(true);
-    setError("");
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/saved-jobs?page=${encodeURIComponent(page)}`, {
       credentials: "include",
       signal: controller.signal,
@@ -47,6 +48,7 @@ function SavedJobsContent() {
       .then((res) => res.json())
       .then((data) => {
         if (data.code !== "success") throw new Error(data.message);
+        setError("");
         setJobs(data.jobs);
         setPagination(data.pagination);
         if (String(data.pagination.currentPage) !== page) {
@@ -60,9 +62,9 @@ function SavedJobsContent() {
       .catch((err) => {
         if (err.name !== "AbortError") setError("Không tải được danh sách việc đã lưu.");
       })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+      .finally(() => { if (!controller.signal.aborted) setLoadedKey(requestKey); });
     return () => controller.abort();
-  }, [isUser, page, revision, pathname, router]);
+  }, [isUser, page, requestKey, pathname, router]);
 
   // Cập nhật danh sách sau khi bỏ lưu việc
   const handleSavedChange = (jobId: string, saved: boolean) => {

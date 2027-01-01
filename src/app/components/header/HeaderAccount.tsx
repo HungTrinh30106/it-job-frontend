@@ -1,12 +1,13 @@
 // Menu tài khoản theo trạng thái đăng nhập
 
+import type { UserInfo, CompanyInfo } from "@/types/api";
 import Link from "next/link";
 
 // Hiển thị các lựa chọn theo tài khoản
 export const HeaderAccount = (props: {
   isLogin: boolean;
-  infoUser: any;
-  infoCompany: any;
+  infoUser: UserInfo | null;
+  infoCompany: CompanyInfo | null;
 }) => {
   const { isLogin, infoUser, infoCompany } = props;
 

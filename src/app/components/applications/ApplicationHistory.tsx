@@ -22,6 +22,7 @@ export const applicationStatusActionLabels: Record<string, string> = {
   rejected: "Từ chối",
 };
 
+// Hiển thị các mốc đã được ghi của đơn ứng tuyển.
 export function ApplicationHistory({ items }: { items?: ApplicationHistoryItem[] }) {
   return (
     <section className="mt-5 rounded-lg border border-slate-200 bg-white p-5">

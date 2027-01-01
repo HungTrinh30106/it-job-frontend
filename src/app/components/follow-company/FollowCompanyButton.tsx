@@ -13,30 +13,29 @@ export function FollowCompanyButton({ companyId }: { companyId: string }) {
   const { isLogin, infoUser } = useAuth();
   const isUser = isLogin && Boolean(infoUser);
   const router = useRouter();
-  const [following, setFollowing] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [result, setResult] = useState<{ key: string; following: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const url = `${process.env.NEXT_PUBLIC_API_URL}/user/follow-companies/${companyId}`;
+  const key = isUser ? url + ":" + infoUser?.id : "";
+  const ready = Boolean(key && result?.key === key);
+  const following = ready ? Boolean(result?.following) : false;
 
   useEffect(() => {
     // Hủy yêu cầu khi nút không còn được hiển thị.
     const controller = new AbortController();
-    setReady(false);
-    setFollowing(false);
     if (isUser) {
       fetch(url, { credentials: "include", signal: controller.signal })
         .then((res) => res.json())
         .then((data) => {
           if (data.code !== "success") throw new Error(data.message);
-          setFollowing(data.following);
-          setReady(true);
+          setResult({ key, following: data.following });
         })
         .catch((err) => {
           if (err.name !== "AbortError") toast.error("Không tải được trạng thái theo dõi");
         });
     }
     return () => controller.abort();
-  }, [isUser, url]);
+  }, [isUser, url, key]);
 
   // Theo dõi hoặc hủy theo dõi doanh nghiệp
   const toggle = async () => {
@@ -53,7 +52,7 @@ export function FollowCompanyButton({ companyId }: { companyId: string }) {
       });
       const data = await res.json();
       if (data.code !== "success") throw new Error(data.message);
-      setFollowing(!following);
+      setResult({ key, following: !following });
       toast.success(data.message);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Không cập nhật được theo dõi");

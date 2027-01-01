@@ -4,17 +4,19 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import type { FormEvent } from "react";
 import { FaMagnifyingGlass } from "react-icons/fa6";
 
 // Hiển thị biểu mẫu tìm kiếm việc làm
 export const Section1 = () => {
   const router = useRouter();
   // Gửi tham số tìm kiếm từ biểu mẫu
-  const handelSubmit = (e: any) => {
+  const handelSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const city = e.target.city.value;
-    const keyword = e.target.keyword.value;
+    const fields = new FormData(e.currentTarget);
+    const city = String(fields.get("city") ?? "");
+    const keyword = String(fields.get("keyword") ?? "");
 
     router.push(`/search?city=${city}&keyword=${keyword}`);
   };
@@ -25,7 +27,7 @@ export const Section1 = () => {
       <div className="bg-[#000065] py-[60px]">
         <div className="contain">
           <h1 className="font-[700] text-[28px] text-white text-center mb-[30px]">
-            887 Việc Làm IT cho Developer "Chất"
+            887 Việc Làm IT cho Developer &quot;Chất&quot;
           </h1>
           <form
             action=""

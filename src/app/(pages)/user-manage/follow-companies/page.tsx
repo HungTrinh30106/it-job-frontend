@@ -2,6 +2,8 @@
 
 "use client";
 
+import Image from "next/image";
+import type { PaginationData } from "@/types/api";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -21,33 +23,34 @@ function FollowedCompaniesContent() {
   const isUser = isLogin && Boolean(infoUser);
   const page = useSearchParams().get("page") || "1";
   const [companies, setCompanies] = useState<FollowRecord[]>([]);
-  const [pagination, setPagination] = useState<any>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [pagination, setPagination] = useState<PaginationData | null>(null);
   const [revision, setRevision] = useState(0);
+  const requestKey = `${isUser}:${page}:${revision}`;
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const loading = loadedKey !== requestKey;
+  const [error, setError] = useState("");
   const [busyId, setBusyId] = useState("");
   const base = process.env.NEXT_PUBLIC_API_URL + "/user/follow-companies";
 
   useEffect(() => {
     if (!isUser) return;
     const controller = new AbortController();
-    setLoading(true);
-    setError("");
     fetch(base + "?page=" + encodeURIComponent(page), {
       credentials: "include", signal: controller.signal,
     })
       .then((res) => res.json())
       .then((data) => {
         if (data.code !== "success") throw new Error(data.message);
+        setError("");
         setCompanies(data.companies);
         setPagination(data.pagination);
       })
       .catch((err) => {
         if (err.name !== "AbortError") setError("Không tải được danh sách công ty.");
       })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+      .finally(() => { if (!controller.signal.aborted) setLoadedKey(requestKey); });
     return () => controller.abort();
-  }, [isUser, page, revision, base]);
+  }, [isUser, page, base, requestKey]);
 
   // Gửi yêu cầu hủy theo dõi doanh nghiệp
   const unfollow = async (id: string) => {
@@ -75,7 +78,7 @@ function FollowedCompaniesContent() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {companies.map((record) => (
           <article key={record._id} className="rounded-lg border bg-white p-5">
-            {record.companyId.logo && <img src={record.companyId.logo} alt="" className="mb-3 h-16 w-16 object-contain" />}
+            {record.companyId.logo && <Image width={400} height={240} unoptimized src={record.companyId.logo || "/assets/images/bg-card.svg"} alt="" className="mb-3 h-16 w-16 object-contain" />}
             <h2 className="mb-3 text-lg font-bold">
               <Link className="text-blue-600" href={"/company/detail/" + record.companyId._id}>{record.companyId.companyName}</Link>
             </h2>
